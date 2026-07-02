@@ -1,4 +1,4 @@
-# AI Agent 행동(Action) 의사결정 예측 챌린지 - AI Agent Guide
+# AI Agent 행동(Action) 의사결정 예측 챌린지 - AI Agent Collaborative Guide
 
 ## 1. 대회 개요 및 목표 (Competition Overview & Goal)
 - **대회명**: 2026 AI·SW중심대학 디지털 경진대회 : AI부문 (DACON)
@@ -11,8 +11,8 @@
 - **입력 피처 구성**:
   1. `current_prompt`: 현재 사용자 발화 텍스트
   2. `history`: 직전까지의 대화 및 행동 이력 (멀티턴 텍스트/시퀀스)
-  3. `session_meta`: 요금제, 잔여 토큰 예산, 작업공간 상태 등 세션 메타정보 (정형 데이터)
-- **예측 타겟**: 파일 읽기·검색·수정, 셸 명령 실행, 테스트 실행, 사용자 질문 등 총 **14개 행동(Action) 클래스**.
+  3. `session_meta`: 요금제, 잔여 토큰 예산, 작업공간 상태(`open_files`, `last_ci_status`, `git_dirty`) 등 세션 메타정보 (정형 데이터)
+- **예측 타겟**: 총 **14개 행동(Action) 클래스** (`apply_patch`, `ask_user`, `edit_file`, `glob_pattern`, `grep_search`, `lint_or_typecheck`, `list_directory`, `plan_task`, `read_file`, `respond_only`, `run_bash`, `run_tests`, `web_search`, `write_file`).
 
 ---
 
@@ -21,51 +21,50 @@
   \[
   \text{Macro-F1} = \frac{1}{N} \sum_{i=1}^{N} F1_i \quad (N=14)
   \]
-- **전략적 함의**: 특정 다수 클래스에 편향된 예측을 방지하고 소수 불균형 클래스에 대한 성능 보장이 최종 스코어에 결정적으로 작용함. Class Imbalance 대응(클래스 가중치, Focal Loss, Stratified Sampling 등) 필수.
+- **전략적 함의**: 특정 다수 클래스에 편향된 예측을 방지하고 소수 불균형 클래스(`web_search`, `lint_or_typecheck`, `list_directory` 등)에 대한 성능 보장이 최종 스코어에 결정적으로 작용함.
 
 ---
 
 ## 4. 제출 및 시스템 제약 조건 (Constraints & Environment)
-본 대회는 예측 결과 파일이 아닌 **추론 코드(`script.py`)와 모델 가중치를 포함한 압축 파일(`submit.zip`)을 제출하는 코드 제출 대회**입니다.
-
-### 4.1. 평가 서버 사양 및 제한
-- **OS**: Ubuntu 22.04.5 LTS
-- **Hardware**: NVIDIA T4 GPU (VRAM 16GB), 3 vCPU, 12GB RAM
-- **Python / CUDA**: Python 3.11.15 / CUDA 12.8
-- **네트워크**: **인터넷 접속 비활성화 (오프라인 환경)** → 패키지 설치 이후 외부 API 호출, 허깅페이스 온라인 다운로드 불가 (모든 사전학습 모델 가중치는 `submit.zip` 내에 동봉 필수).
-- **실행 시간 제한**:
-  - 패키지 설치 (`pip install -r requirements.txt`): 최대 **10분 이내**
-  - 추론 코드 실행 (`python script.py`): 최대 **10분 이내**
-- **용량 제한**: `submit.zip` 최대 **1GB 이내**
-
-### 4.2. 제출 디렉토리 구조 (`submit.zip`)
-```
-submit.zip
-├── model/                 # 사전 학습 모델 가중치 및 토크나이저 파일 저장
-│   └── (예: pytorch_model.bin, config.json 등)
-├── script.py              # 평가 서버에서 자동 실행될 실행 코드 (data/ 로드 -> output/submission.csv 생성)
-└── requirements.txt       # 오프라인 환경에서 설치할 패키지 명시 (평가 서버 기본 탑재 패키지 활용 권장)
-```
+- **제출 형식**: `submit.zip` (추론 코드 `script.py` + 모델 가중치 `model/` + 의존성 `requirements.txt`)
+- **서버 환경**: Ubuntu 22.04.5, NVIDIA T4 (16GB VRAM), 3 vCPU, 12GB RAM, **인터넷 차단 오프라인 환경**
+- **실행 시간 제한**: 패키지 설치 ≤ 10분, 추론 실행 ≤ 10분
+- **용량 제한**: `submit.zip` ≤ 1GB
 
 ---
 
-## 5. Iterative Development Setting (반복적 개선 워크플로우)
-본 프로젝트는 **실험 -> 로컬 검증 -> 속도/용량 최적화 -> 제출** 사이클을 빠르게 반복할 수 있도록 설계되었습니다.
+## 5. 협업 및 반복 실험 체계 (Collaborative Experimentation Protocol)
 
-### Phase 1: 로컬 검증 체계 구축 (Exploratory & Validation Setup)
-- [ ] 데이터 분포 분석 (EDA): 14개 클래스의 불균형 정도 파악 및 텍스트 시퀀스 길이 탐색.
-- [ ] **Stratified K-Fold** 교차 검증 파이프라인 구성 (Macro-F1 공식 산식과 동일한 로컬 검증 함수 `src/metrics.py` 적용).
-- [ ] 베이스라인 전처리 파이프라인 구성 (`current_prompt`, `history`, `session_meta` 병합 전략).
+이후 프로젝트를 이어받는 모든 AI 에이전트 및 팀원은 아래의 **실험 규약 및 2-Trial 전략**을 철저히 준수하여 협업합니다.
 
-### Phase 2: 베이스라인 모델 실험 (Modeling & Iteration)
-- [ ] **텍스트 기반 경량 LLM/Encoder 모델**: DeBERTa-v3-xsmall/small, RoBERTa 등 16GB VRAM 및 1GB 제출 용량 제한에 적합한 모델 선정.
-- [ ] **정형+비정형 하이브리드 모델**: 임베딩 피처 + `session_meta` 피처 결합 후 LightGBM / XGBoost / CatBoost 또는 Multimodal MLP 융합.
-- [ ] 클래스 불균형 해결을 위한 Loss Function 조정 (Weighted Cross Entropy, Focal Loss 등).
+### 5.1. 2-Trial 전략 (Two-Trial Strategy)
+- **Trial 1 (현재 진행 중, Iter 1 ~ Iter 10)**: 
+  - **전통적 기계학습(Traditional ML) & 피처 엔지니어링 집중**.
+  - LightGBM, CatBoost 등 경량 트리 모델과 정형/비정형(TF-IDF, SVD, 정규식 카운트) 피처의 조합으로 10분 이내 초고속 추론 및 1GB 이하 압축 조건을 완벽 충족하며 Macro-F1 한계까지 극대화.
+- **Trial 2 (Trial 1 한계 도달 시 계획)**:
+  - 데스크탑 고성능 환경(NVIDIA RTX 5090)을 활용한 **Deep Learning / sLLM(DeBERTa-v3, RoBERTa 등 경량 인코더 파인튜닝)** 파이프라인 도입.
 
-### Phase 3: 고속 추론 및 경량화 최적화 (Inference Acceleration)
-- [ ] 10분 이내 대용량 테스트 데이터 추론 보장을 위한 배치 사이즈 최적화 및 동적 패딩(Dynamic Padding).
-- [ ] 필요 시 ONNX Runtime / TensorRT 변환 또는 FP16/INT8 양자화를 통한 속도 최적화.
+### 5.2. 실험 디렉토리 격리 규격 (`experiments/exp-*`)
+- 각 Iteration마다 시도한 코드는 반드시 독립된 폴더(`experiments/exp-01/`, `experiments/exp-02/`, ...)에 분리하여 저장합니다.
+- **모델 가중치 미보존 원칙**: 코드 및 난수 시드(Seed)가 고정되어 완벽히 재현 가능하므로, 디스크 공간 절약을 위해 각 `exp-*` 폴더 내에 학습된 모델(`.pkl` 등)은 보존하지 않고 실험 스크립트(`run_exp.py`)만 관리합니다.
 
-### Phase 4: 후처리 및 앙상블 (Post-processing & Ensemble)
-- [ ] OOF(Out-Of-Fold) 예측 기반 앙상블 가중치 최적화.
-- [ ] 확신도가 낮은 예측에 대한 정형 피처 기반 임계값 보정(Threshold Tuning).
+### 5.3. 실험 로그 지식 저장소 (`EXPERIMENT_TRACKER.md`)
+- **필수 의무**: 다음 실험을 설계할 때, 새로운 에이전트는 **반드시 최상위 폴더의 `EXPERIMENT_TRACKER.md`를 먼저 판독**해야 합니다.
+- 해당 지식 베이스에는 각 실험 ID별 가설, 적용 기법, Macro-F1 스코어 변화량, 취약 클래스 분석, 그리고 **기법 채택 여부(Adopt/Reject)** 가 상세히 기록되어 있어 중복 시도를 방지하고 성과가 검증된 피처만 누적합니다.
+
+---
+
+## 6. Trial 1 진행 현황 요약 (Summary of Iterations)
+
+| Iteration | 폴더명 | 시도 내용 | Macro-F1 | vs Baseline | 상태 |
+|---|---|---|---|---|---|
+| **Iter 1** | `exp-01` | `current_prompt` 단일 텍스트 + TF-IDF(25K) + LogReg | **0.4205** | Baseline | ✅ 완료 |
+| **Iter 2** | `exp-02` | `history` 최근 4턴 발화 및 직전 액션 태그 결합 | **0.5200** | +0.0995 | ✅ 완료 |
+| **Iter 3** | `exp-03` | `session_meta` 정형 피처 + 텍스트 LightGBM 하이브리드 | **0.5602** | +0.1397 | ✅ 완료 |
+| **Iter 4** | `exp-04` | 전체 행동 궤적 시퀀스(`[ACT_HIST]`) 및 CI 실패 상호작용 피처 | **0.5936** | +0.1731 | ✅ 완료 |
+| **Iter 5** | `exp-05` | 13개 핵심 액션별 도메인 특화 키워드 정규식(Regex) 카운트 | **0.5940** | +0.1735 | ✅ 완료 |
+| **Iter 6** | `exp-06` | LightGBM 서브샘플링(`colsample=0.6`) 및 최소 리프 튜닝 | **0.5946** | +0.1741 | ✅ 완료 |
+| **Iter 7** | `exp-07` | Word(1~2 N-gram) + Character-WB(3~5 N-gram) 하이브리드 TF-IDF | 진행 중 | - | 🔄 실행 중 |
+| **Iter 8** | `exp-08` | 이종 모델(CatBoost 다중 분류) 학습 및 앙상블 다양성 탐색 | 예정 | - | ⏳ 대기 |
+| **Iter 9** | `exp-09` | 도메인 규칙 기반 후처리(Post-processing) 및 임계값 보정 | 예정 | - | ⏳ 대기 |
+| **Iter 10** | `exp-10` | Trial 1 상위 모델 OOF Weighted Soft-Voting 및 최종 제출 패키징 | 예정 | - | ⏳ 대기 |
