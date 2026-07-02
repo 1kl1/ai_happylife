@@ -67,4 +67,4 @@
 | **Iter 7** | `exp-07` | Word(1~2 N-gram) + Character-WB(3~5 N-gram) 하이브리드 TF-IDF | **0.6025** | +0.1820 | ✅ 완료 |
 | **Iter 8** | `exp-08` | 이종 선형 모델 (SGDClassifier Log Loss) 상호보완성 탐색 | **0.5368** | Standalone | ✅ 완료 |
 | **Iter 9** | `exp-09` | 소수 클래스 확률 임계값 최적화 (SciPy Powell Multipliers) | **0.6188** | +0.1983 | ✅ 완료 |
-| **Iter 10** | `exp-10` | Trial 1 상위 모델 OOF Weighted Soft-Voting 및 최종 제출 패키징 | 예정 | - | ⏳ 대기 |
+| **Iter 10** | `exp-10` | Trial 1 챔피언 5-Fold 앙상블 및 `submit.zip` 최종 패키징 | **0.6201** | +0.1996 | 🏆 Champion |

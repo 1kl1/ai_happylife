@@ -17,7 +17,7 @@
 | **exp-07** | Word + Character-WB 하이브리드 TF-IDF | Word(10K) + Char-WB(8K) + 정형/정규식 피처 | **0.6025** | +0.0079 | ✅ Adopt | 문자 서브워드 패턴 인식으로 마침내 0.60 돌파 🚀 `edit_file`(0.86), `apply_patch`(0.76), `run_bash`(0.67) 등 폭등. |
 | **exp-08** | 이종 선형 모델 (SGDClassifier Log Loss) | 18,046 피처 상에서 L2 정규화 선형 분류기 학습 | **0.5368** | Standalone | 🔍 Complementary | 단독 정확도는 낮으나 트리 모델 대비 `lint_or_typecheck`(Recall 0.54 vs 0.36), `web_search`(Recall 0.29 vs 0.15) 등 소수 클래스 탐지 재현율이 높아 앙상블 다양성 확보. |
 | **exp-09** | 소수 클래스 확률 임계값 최적화 (Post-processing) | SciPy Powell로 14개 클래스 가중치 승수 탐색 | **0.6188** | +0.0163 | ✅ Adopt | 극소수 불균형 클래스 가중 승수(web_search x6.3) 적용으로 Macro-F1 +0.0163 폭등 🚀 (`web_search` 0.23->0.36 등 대폭 향상). |
-| **exp-10** | | | | | | |
+| **exp-10** | Trial 1 챔피언 5-Fold 앙상블 + 패키징 | 전체 70,000건 대상 5-Fold LightGBM + 확률 임계값 최적화 | **0.6201** | +0.1996 | 🏆 Champion | Trial 1(Iter 1~10) 최종 우승 파이프라인. 5개 폴드 모델 평균 예측 + 사후 가중치 보정으로 최고 성능 달성 및 `submit.zip` 패키징 완료. |
 
 ---
 
@@ -141,3 +141,22 @@
 - **결론 및 다음 액션**:
   - 사후 임계값 보정(Post-processing Threshold Tuning)이 극소수 클래스 F1 스코어를 획기적으로 향상시킴을 증명.
   - 이제 대망의 Trial 1 마지막 **exp-10**에서는 최우수 피처/트리 모델을 기반으로 오프라인 제출 패키지(`submit.zip` 및 `script.py`) 생성 파이프라인을 구축하고 end-to-end 검증을 완료하기로 결정!
+
+### [exp-10] Trial 1 최종 챔피언 5-Fold 앙상블 및 제출 패키징 (Iter 10 - Grand Finale)
+- **실험 경로**: `experiments/exp-10/`, `submission/script.py`, `submit.zip`
+- **시도 가설**: 단일 폴드 검증을 넘어 전체 데이터 70,000건에 대한 5-Fold 교차검증 모델들의 예측 확률 평균(Soft-Voting Ensemble)에 최적 클래스 가중 승수(Post-Processing Multipliers)를 적용하면 예측 분산이 최소화되고 일반화 성능이 최고점에 도달할 것이다.
+- **주요 파라미터**: Word TF-IDF(10K) + Char-WB TF-IDF(8K) + 33 정형/정규식 피처 + 5-Fold LightGBM Ensemble + SciPy Powell Multipliers.
+- **전체 데이터셋 5-Fold Out-Of-Fold 최종 검증 결과**:
+  - **Total Macro-F1**: **0.6201** (Accuracy: `0.63`)
+  - **베이스라인(`exp-01`, 0.4205) 대비**: **+0.1996 향상 🚀**
+  - **클래스별 최종 성능 요약**:
+    - `respond_only`: **1.00**
+    - `write_file`: **0.95**
+    - `edit_file`: **0.86**
+    - `apply_patch`: **0.77**
+    - `run_bash`: **0.67**
+    - `run_tests`: **0.63**
+- **결론 및 패키징 검증**:
+  - `submission/script.py` 가 실행 환경(경로)에 무관하게 동작하도록 robust 경로 탐색 구현.
+  - 5개 폴드 모델 및 벡터라이저, 사후 가중치 JSON 파일 일체를 포함한 최종 제출 패키지(`submit.zip`, 140.5MB) 생성 완료.
+  - Trial 1(전통 기계학습 & 피처 엔지니어링 집중)에서 설정한 목표를 완벽히 달성하였으며, 향후 데스크탑 5090 환경에서 Deep Learning / sLLM 파인튜닝을 진행할 Trial 2를 위한 완벽한 베이스 및 비교 기준점이 됨!

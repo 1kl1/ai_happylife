@@ -1,188 +1,192 @@
-"""[Baseline] TF-IDF + 로지스틱 회귀 — 추론 (script.py)
+"""[Trial 1 Champion] 5-Fold LightGBM + Hybrid TF-IDF + Post-Processing 추론 (script.py)
 
-AI 코딩 에이전트의 **다음 행동(action)** 을 14개 클래스 중 하나로 예측하는 베이스라인의
-'추론' 코드입니다. 학습 노트북이 저장한 모델(`./model/tfidf_logreg.pkl`)을 불러와
-테스트 데이터(`./data/test.jsonl`)에 대한 예측을 수행하고, 제출 파일
-(`./output/submission.csv`)을 생성합니다.
-
-[ 코드 제출 방식 ]
-이 대회는 결과 CSV가 아니라 '코드'를 제출합니다. 아래 구조의 zip을 제출하면,
-평가 서버가 zip을 풀고 `script.py` 를 그대로 실행하여 채점합니다.
-
-    baseline_submit.zip
-    ├── model/
-    │   └── tfidf_logreg.pkl     # 학습 노트북이 저장한 모델
-    ├── script.py                # 이 파일 (서버가 실행)
-    └── requirements.txt         # 필요한 라이브러리
-
-서버는 `./data/test.jsonl` 와 `./data/sample_submission.csv` 를 제공하며,
-이 코드는 `./output/submission.csv` 를 만들어 내야 합니다.
+AI 코딩 에이전트 다음 행동 예측 대회의 최종 제출용 추론 스크립트입니다.
+저장된 Word TF-IDF, Char-WB TF-IDF 및 5-Fold LightGBM 모델 앙상블을 로드하고,
+SciPy 최적화 사후 가중 승수(Probability Multipliers)를 적용하여 초고성능 예측을 수행합니다.
 """
-# =======================
-# 1. 라이브러리 불러오기
-# =======================
-# csv/json/os: 표준 라이브러리로 데이터를 읽고 결과를 씁니다.
-# joblib: 학습 때 저장한 모델(.pkl)을 불러옵니다.
+
 import csv
 import json
 import os
-
+import re
 import joblib
+import numpy as np
+from scipy.sparse import hstack
 
+ALL_ACTIONS = [
+    "apply_patch", "ask_user", "edit_file", "glob_pattern", "grep_search",
+    "lint_or_typecheck", "list_directory", "plan_task", "read_file",
+    "respond_only", "run_bash", "run_tests", "web_search", "write_file"
+]
 
-# =======================
-# 2. 입력 전처리 유틸 (학습 때와 동일하게 current_prompt만 사용)
-# =======================
-# 추론 입력은 반드시 '학습 때와 똑같은 방식'으로 만들어야 합니다.
-# 학습에서 입력으로 current_prompt 문자열만 사용했으므로, 여기서도 동일하게 뽑습니다.
+REGEX_PATTERNS = [
+    re.compile(r'\b(web|search|google|url|http|online|browse|documentation|docs|api doc)\b', re.I),
+    re.compile(r'\b(lint|typecheck|mypy|flake8|eslint|tsc|type error|syntax error|check types)\b', re.I),
+    re.compile(r'\b(list|ls|dir|directory|tree|folder|files in|what files)\b', re.I),
+    re.compile(r'\b(glob|pattern|\*\.\w+|find file|locate file|matching files)\b', re.I),
+    re.compile(r'\b(grep|search for|find text|where is defined|string match|contains)\b', re.I),
+    re.compile(r'\b(patch|diff|apply patch|git apply|hunk)\b', re.I),
+    re.compile(r'\b(pytest|jest|run test|test suite|spec|failing test|unittest)\b', re.I),
+    re.compile(r'\b(sh|bash|terminal|command|execute|shell|git commit|npm run|make)\b', re.I),
+    re.compile(r'\b(plan|step by step|let\'s first|roadmap|strategy|break down|todo)\b', re.I),
+    re.compile(r'\b(explain|summarize|tell me|what does|why did|how does|respond)\b', re.I),
+    re.compile(r'\b(create file|new file|write to file|save as)\b', re.I),
+    re.compile(r'\b(edit|modify|update|change|replace|refactor)\b', re.I),
+    re.compile(r'(\?|\bshould i\b|\bdo you want\b|\bwhich one\b|\bclarify\b)', re.I)
+]
 
-REQUIRED_KEYS = ("id", "session_meta", "history", "current_prompt")
+def extract_enriched_text(obj):
+    parts = []
+    history = obj.get("history", [])
+    act_seq = [h.get("name", "") for h in history if h.get("role") == "assistant_action"]
+    if act_seq:
+        parts.append(f"full_action_trajectory {' '.join(act_seq)}")
+        
+    for h in history[-4:]:
+        role = h.get("role", "")
+        if role == "user":
+            content = h.get("content", "")
+            if content:
+                parts.append(f"prev_user_say {content}")
+        elif role == "assistant_action":
+            act_name = h.get("name", "")
+            act_res = h.get("result_summary", "")
+            parts.append(f"prev_act_was {act_name} {act_res}")
+            
+    curr = obj.get("current_prompt", "")
+    if curr:
+        parts.append(f"curr_prompt {curr}")
+    return " ".join(parts)
 
+def extract_meta_features(obj, enriched_text):
+    meta = obj.get("session_meta", {})
+    ws = meta.get("workspace", {})
+    history = obj.get("history", [])
+    
+    turn_index = meta.get("turn_index", 0)
+    elapsed_sec = meta.get("elapsed_session_sec", 0)
+    budget = meta.get("budget_tokens_remaining", 0)
+    loc = ws.get("loc", 0)
+    git_dirty = int(ws.get("git_dirty", False))
+    
+    open_files = ws.get("open_files", [])
+    num_open_files = len(open_files)
+    has_test_file = int(any("test" in f.lower() or "spec" in f.lower() for f in open_files))
+    has_py_file = int(any(f.endswith(".py") for f in open_files))
+    has_config_file = int(any(f.endswith(".toml") or f.endswith(".yaml") or f.endswith(".json") for f in open_files))
+    
+    ci_status = ws.get("last_ci_status", "none")
+    ci_failed = int(ci_status == "failed")
+    ci_passed = int(ci_status == "passed")
+    
+    past_actions = [h.get("name") for h in history if h.get("role") == "assistant_action"]
+    num_past_acts = len(past_actions)
+    last_act = past_actions[-1] if past_actions else "none"
+    last_act_onehot = [int(last_act == a) for a in ALL_ACTIONS]
+    
+    num_read_acts = sum(1 for a in past_actions if a in ("read_file", "grep_search", "list_directory", "glob_pattern"))
+    num_edit_acts = sum(1 for a in past_actions if a in ("edit_file", "apply_patch", "write_file"))
+    num_test_acts = sum(1 for a in past_actions if a in ("run_tests", "run_bash", "lint_or_typecheck"))
+    
+    inter_ci_fail_edit = ci_failed * num_edit_acts
+    inter_ci_fail_test = ci_failed * num_test_acts
+    
+    tier = meta.get("user_tier", "free")
+    is_pro = int(tier == "pro")
+    is_ent = int(tier == "enterprise")
+    
+    regex_counts = [len(p.findall(enriched_text)) for p in REGEX_PATTERNS]
+    
+    base_meta = [
+        turn_index, elapsed_sec, budget, loc, git_dirty,
+        num_open_files, has_test_file, has_py_file, has_config_file,
+        ci_failed, ci_passed, is_pro, is_ent,
+        num_past_acts, num_read_acts, num_edit_acts, num_test_acts,
+        inter_ci_fail_edit, inter_ci_fail_test
+    ]
+    return base_meta + last_act_onehot + regex_counts
 
 def load_jsonl(path):
-    """평가 데이터(jsonl) 로드. 한 줄당 샘플 하나."""
     samples = []
     with open(path, encoding="utf-8") as f:
-        for line_no, line in enumerate(f, start=1):
+        for line in f:
             line = line.strip()
-            if not line:
-                continue
-            try:
-                obj = json.loads(line)
-            except json.JSONDecodeError as e:
-                raise ValueError(f"{path}:{line_no} JSON 파싱 실패: {e}")
-            samples.append(obj)
+            if line:
+                samples.append(json.loads(line))
     return samples
 
-
-def validate_samples(samples):
-    """필수 키 존재 여부 검증 (학습 데이터와 동일 스키마)."""
-    n_bad = 0
-    for s in samples:
-        for k in REQUIRED_KEYS:
-            if k not in s:
-                n_bad += 1
-                break
-    if n_bad:
-        print(f" 경고: 필수 키 누락 샘플 {n_bad}건 (빈 텍스트로 처리)")
-    return n_bad
-
-
-def extract_text(sample):
-    """모델 입력 텍스트 추출 — 학습 때와 동일하게 current_prompt만 사용.
-
-    TF-IDF 파이프라인이 토큰화/벡터화를 모두 포함하므로 여기서는
-    문자열만 뽑는다. current_prompt가 없거나 문자열이 아니면 빈 문자열.
-    """
-    text = sample.get("current_prompt", "")
-    if not isinstance(text, str):
-        text = "" if text is None else str(text)
-    return text
-
-
-def build_features(samples):
-    """샘플 리스트 → (ids, 모델 입력 텍스트 리스트)."""
-    ids = []
-    texts = []
-    for s in samples:
-        ids.append(s.get("id", ""))
-        texts.append(extract_text(s))
-    n_empty = sum(1 for t in texts if not t.strip())
-    if n_empty:
-        print(f" 경고: current_prompt가 비어있는 샘플 {n_empty}건")
-    return ids, texts
-
-
-# =======================
-# 3. 제출 파일 생성 유틸 (sample_submission의 id 순서/형식 기준)
-# =======================
-# 제출 파일은 sample_submission.csv 와 '같은 id 순서, 같은 컬럼(id, action)'이어야
-# 합니다. 모델 예측을 id 기준으로 sample_submission에 채워 넣습니다.
-
-def load_sample_submission(path):
-    """sample_submission.csv 로드 — 제출 파일의 id 순서/컬럼 기준."""
-    with open(path, newline="", encoding="utf-8") as f:
-        reader = csv.DictReader(f)
-        fieldnames = reader.fieldnames
-        rows = list(reader)
-    if fieldnames is None or fieldnames[:2] != ["id", "action"]:
-        raise ValueError(
-            f"sample_submission 컬럼이 (id, action)이 아님: {fieldnames}")
-    return fieldnames, rows
-
-
-def merge_predictions(sub_rows, ids, preds):
-    """sample_submission의 id 순서에 맞춰 예측값 병합.
-
-    예측에 없는 id는 sample_submission의 기존 값(placeholder)을 유지한다.
-    """
-    pred_map = dict(zip(ids, preds))
-    n_missing = 0
-    for row in sub_rows:
-        p = pred_map.get(row["id"])
-        if p is None:
-            n_missing += 1
-        else:
-            row["action"] = p
-    if n_missing:
-        print(f" 경고: 예측이 없어 placeholder를 유지한 id {n_missing}건")
-    return sub_rows
-
-
-def save_submission(path, fieldnames, rows):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
-    with open(path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=fieldnames)
-        writer.writeheader()
-        writer.writerows(rows)
-
-
-# =======================
-# 4. 추론 실행 (모델 로드 → 예측 → 제출 파일 생성)
-# =======================
-
 def main():
-    # ---- 경로 변수 (필요에 따라 수정) ----
-    TEST_DIR = "./data"            # test.jsonl, sample_submission.csv 위치
-    MODEL_DIR = "./model"          # tfidf_logreg.pkl 위치
-    OUT_DIR = "./output"
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+    MODEL_DIR = os.path.join(BASE_DIR, "model") if os.path.exists(os.path.join(BASE_DIR, "model")) else "./model"
+    TEST_DIR = os.path.join(BASE_DIR, "data") if os.path.exists(os.path.join(BASE_DIR, "data")) else "./data"
+    OUT_DIR = os.path.join(BASE_DIR, "output") if os.path.exists(os.path.join(BASE_DIR, "data")) else "./output"
+    
     TEST_PATH = os.path.join(TEST_DIR, "test.jsonl")
     SAMPLE_SUB_PATH = os.path.join(TEST_DIR, "sample_submission.csv")
-    MODEL_PATH = os.path.join(MODEL_DIR, "tfidf_logreg.pkl")
     OUT_PATH = os.path.join(OUT_DIR, "submission.csv")
-
-    # ---- 모델 로드 ----
-    # 학습 노트북이 저장한 파이프라인(TF-IDF + 로지스틱 회귀)을 그대로 불러옵니다.
-    print("Load model...")
-    model = joblib.load(MODEL_PATH)
-    classes = list(getattr(model, "classes_", []))
-    print(f" OK. classes={len(classes)}")
-
-    # ---- 테스트 데이터 로드 ----
-    print("Load test data...")
+    
+    os.makedirs(OUT_DIR, exist_ok=True)
+    
+    print("1. 모델 및 벡터라이저 아티팩트 로딩 중...")
+    tfidf_word = joblib.load(os.path.join(MODEL_DIR, "tfidf_word.pkl"))
+    tfidf_char = joblib.load(os.path.join(MODEL_DIR, "tfidf_char.pkl"))
+    
+    with open(os.path.join(MODEL_DIR, "post_weights.json"), encoding="utf-8") as f:
+        weights_dict = json.load(f)
+        
+    models = []
+    for fold in range(5):
+        model_path = os.path.join(MODEL_DIR, f"lgbm_fold_{fold}.pkl")
+        if os.path.exists(model_path):
+            models.append(joblib.load(model_path))
+            
+    classes = list(getattr(models[0], "classes_", ALL_ACTIONS))
+    weights_vec = np.array([weights_dict.get(c, 1.0) for c in classes], dtype=np.float32)
+    print(f" -> 로드 완료: 5-Fold 모델 {len(models)}개, 클래스 {len(classes)}개.")
+    
+    print("2. 테스트 데이터 로드 및 피처 추출 중...")
     samples = load_jsonl(TEST_PATH)
-    validate_samples(samples)
-    print(f" samples={len(samples)}")
-
-    # ---- 전처리 (학습과 동일: current_prompt 추출) ----
-    print("Build features...")
-    ids, texts = build_features(samples)
-    print(f" texts={len(texts)}")
-
-    # ---- 예측 ----
-    # 파이프라인이 TF-IDF 변환과 분류를 함께 수행하므로 텍스트를 그대로 넣습니다.
-    print("Inference model...")
-    preds = model.predict(texts) if texts else []
-    preds = [str(p) for p in preds]
-    print(f" preds={len(preds)}")
-
-    # ---- sample_submission 기반 결과 생성 (action 컬럼에 예측 클래스 채움) ----
-    print("Build submission...")
-    fieldnames, sub_rows = load_sample_submission(SAMPLE_SUB_PATH)
-    sub_rows = merge_predictions(sub_rows, ids, preds)
-    save_submission(OUT_PATH, fieldnames, sub_rows)
-    print(f"Saved: {OUT_PATH} (rows={len(sub_rows)})")
-
+    ids, texts, metas = [], [], []
+    for s in samples:
+        ids.append(str(s.get("id", "")))
+        en_txt = extract_enriched_text(s)
+        texts.append(en_txt)
+        metas.append(extract_meta_features(s, en_txt))
+        
+    X_word = tfidf_word.transform(texts)
+    X_char = tfidf_char.transform(texts)
+    X_meta = np.array(metas, dtype=np.float32)
+    X_comb = hstack([X_word, X_char, X_meta]).tocsr()
+    
+    print("3. 5-Fold 앙상블 확률 예측 수행 중...")
+    avg_probs = np.zeros((len(samples), len(classes)), dtype=np.float32)
+    for m in models:
+        avg_probs += m.predict_proba(X_comb) / len(models)
+        
+    print("4. 사후 확률 임계값 보정 및 최종 액션 결정 중...")
+    weighted_probs = avg_probs * weights_vec
+    pred_indices = np.argmax(weighted_probs, axis=1)
+    preds = [classes[idx] for idx in pred_indices]
+    
+    print("5. submission.csv 생성 중...")
+    pred_map = dict(zip(ids, preds))
+    
+    sub_rows = []
+    with open(SAMPLE_SUB_PATH, encoding="utf-8", newline="") as f:
+        reader = csv.DictReader(f)
+        fieldnames = reader.fieldnames
+        for row in reader:
+            sid = str(row["id"])
+            if sid in pred_map:
+                row["action"] = pred_map[sid]
+            sub_rows.append(row)
+            
+    with open(OUT_PATH, "w", encoding="utf-8", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(sub_rows)
+        
+    print(f" -> 최종 제출 파일 생성 완료: {OUT_PATH} (총 {len(sub_rows)}건)")
 
 if __name__ == "__main__":
     main()
