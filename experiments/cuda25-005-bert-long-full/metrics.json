@@ -1,0 +1,41 @@
+{
+  "experiment_id": "cuda25-005",
+  "description": "BERT CUDA with meta, longer history window, longer sequence length, gradient checkpointing.",
+  "device": "NVIDIA GeForce RTX 5090",
+  "cuda": "12.8",
+  "torch": "2.7.1+cu128",
+  "model_name": "bert-base-uncased",
+  "text_mode": "meta_full_history",
+  "max_length": 384,
+  "loss": "weighted_ce",
+  "train_samples": 8000,
+  "val_samples": 2000,
+  "epochs": 1,
+  "batch_size": 12,
+  "grad_accum_steps": 2,
+  "best_macro_f1": 0.1299979301740179,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 2.4900240079573783,
+      "macro_f1": 0.1299979301740179,
+      "per_class_f1": {
+        "apply_patch": 0.2360097323600973,
+        "ask_user": 0.0,
+        "edit_file": 0.2583170254403131,
+        "glob_pattern": 0.22674418604651161,
+        "grep_search": 0.0,
+        "lint_or_typecheck": 0.09259259259259259,
+        "list_directory": 0.15472779369627507,
+        "plan_task": 0.1619718309859155,
+        "read_file": 0.125,
+        "respond_only": 0.13432835820895522,
+        "run_bash": 0.11956521739130435,
+        "run_tests": 0.19642857142857142,
+        "web_search": 0.0,
+        "write_file": 0.11428571428571428
+      }
+    }
+  ],
+  "elapsed_sec": 48.42
+}

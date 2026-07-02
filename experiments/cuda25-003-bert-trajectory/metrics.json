@@ -1,0 +1,41 @@
+{
+  "experiment_id": "cuda25-003",
+  "description": "BERT CUDA with action trajectory, recent history, and current_prompt.",
+  "device": "NVIDIA GeForce RTX 5090",
+  "cuda": "12.8",
+  "torch": "2.7.1+cu128",
+  "model_name": "bert-base-uncased",
+  "text_mode": "trajectory_recent4",
+  "max_length": 256,
+  "loss": "weighted_ce",
+  "train_samples": 10000,
+  "val_samples": 2500,
+  "epochs": 1,
+  "batch_size": 24,
+  "grad_accum_steps": 1,
+  "best_macro_f1": 0.161639082561571,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 2.5050575810370685,
+      "macro_f1": 0.161639082561571,
+      "per_class_f1": {
+        "apply_patch": 0.24896265560165975,
+        "ask_user": 0.034782608695652174,
+        "edit_file": 0.15129151291512916,
+        "glob_pattern": 0.09688581314878893,
+        "grep_search": 0.00558659217877095,
+        "lint_or_typecheck": 0.22943722943722944,
+        "list_directory": 0.2309197651663405,
+        "plan_task": 0.2909090909090909,
+        "read_file": 0.06299212598425197,
+        "respond_only": 0.1686046511627907,
+        "run_bash": 0.19879518072289157,
+        "run_tests": 0.24408014571949,
+        "web_search": 0.09649122807017543,
+        "write_file": 0.20320855614973263
+      }
+    }
+  ],
+  "elapsed_sec": 26.43
+}

@@ -1,0 +1,41 @@
+{
+  "experiment_id": "cuda25-004",
+  "description": "BERT CUDA with session meta, trajectory, recent six history items, focal loss.",
+  "device": "NVIDIA GeForce RTX 5090",
+  "cuda": "12.8",
+  "torch": "2.7.1+cu128",
+  "model_name": "bert-base-uncased",
+  "text_mode": "trajectory_meta_recent6",
+  "max_length": 192,
+  "loss": "focal",
+  "train_samples": 12000,
+  "val_samples": 3000,
+  "epochs": 1,
+  "batch_size": 32,
+  "grad_accum_steps": 1,
+  "best_macro_f1": 0.14113871095846953,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.3662614398002624,
+      "macro_f1": 0.14113871095846953,
+      "per_class_f1": {
+        "apply_patch": 0.1971252566735113,
+        "ask_user": 0.0,
+        "edit_file": 0.21026282853566958,
+        "glob_pattern": 0.25508819538670285,
+        "grep_search": 0.0,
+        "lint_or_typecheck": 0.1995249406175772,
+        "list_directory": 0.2563176895306859,
+        "plan_task": 0.09815950920245399,
+        "read_file": 0.004987531172069825,
+        "respond_only": 0.0782122905027933,
+        "run_bash": 0.15428571428571428,
+        "run_tests": 0.27388535031847133,
+        "web_search": 0.09580838323353294,
+        "write_file": 0.15228426395939088
+      }
+    }
+  ],
+  "elapsed_sec": 26.56
+}

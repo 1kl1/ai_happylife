@@ -1,0 +1,11 @@
+-r requirements.txt
+
+# CUDA 12.8 PyTorch build for local GPU training / Trial 2 experiments.
+--extra-index-url https://download.pytorch.org/whl/cu128
+torch==2.7.1+cu128
+transformers>=4.57.0
+tokenizers>=0.22.0
+
+# LightGBM is optional for exp-03..exp-07. CUDA acceleration requires a CUDA-enabled
+# LightGBM build; otherwise the experiment code falls back to CPU automatically.
+lightgbm>=4.6.0

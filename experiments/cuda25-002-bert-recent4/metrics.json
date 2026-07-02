@@ -1,0 +1,41 @@
+{
+  "experiment_id": "cuda25-002",
+  "description": "BERT CUDA with recent history turns plus current_prompt, class-weighted CE.",
+  "device": "NVIDIA GeForce RTX 5090",
+  "cuda": "12.8",
+  "torch": "2.7.1+cu128",
+  "model_name": "bert-base-uncased",
+  "text_mode": "recent4",
+  "max_length": 256,
+  "loss": "weighted_ce",
+  "train_samples": 10000,
+  "val_samples": 2500,
+  "epochs": 1,
+  "batch_size": 24,
+  "grad_accum_steps": 1,
+  "best_macro_f1": 0.15187041144936403,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 2.4907911584245785,
+      "macro_f1": 0.15187041144936403,
+      "per_class_f1": {
+        "apply_patch": 0.21544327931363202,
+        "ask_user": 0.0,
+        "edit_file": 0.10526315789473684,
+        "glob_pattern": 0.27837837837837837,
+        "grep_search": 0.0,
+        "lint_or_typecheck": 0.0,
+        "list_directory": 0.2886178861788618,
+        "plan_task": 0.22340425531914893,
+        "read_file": 0.01749271137026239,
+        "respond_only": 0.08835341365461848,
+        "run_bash": 0.2246376811594203,
+        "run_tests": 0.265,
+        "web_search": 0.136986301369863,
+        "write_file": 0.2826086956521739
+      }
+    }
+  ],
+  "elapsed_sec": 26.35
+}

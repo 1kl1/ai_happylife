@@ -1,0 +1,22 @@
+{
+  "experiment_id": "cuda25-002",
+  "description": "BERT CUDA with recent history turns plus current_prompt, class-weighted CE.",
+  "text_mode": "recent4",
+  "model_name": "bert-base-uncased",
+  "local_files_only": true,
+  "max_length": 256,
+  "epochs": 1,
+  "batch_size": 24,
+  "grad_accum_steps": 1,
+  "learning_rate": 2e-5,
+  "weight_decay": 0.01,
+  "warmup_ratio": 0.06,
+  "val_size": 0.2,
+  "max_train_samples": 10000,
+  "max_val_samples": 2500,
+  "loss": "weighted_ce",
+  "focal_gamma": 2.0,
+  "seed": 43,
+  "amp_dtype": "fp16",
+  "gradient_checkpointing": false
+}

@@ -141,3 +141,27 @@
 - **결론 및 다음 액션**:
   - 사후 임계값 보정(Post-processing Threshold Tuning)이 극소수 클래스 F1 스코어를 획기적으로 향상시킴을 증명.
   - 이제 대망의 Trial 1 마지막 **exp-10**에서는 최우수 피처/트리 모델을 기반으로 오프라인 제출 패키지(`submit.zip` 및 `script.py`) 생성 파이프라인을 구축하고 end-to-end 검증을 완료하기로 결정!
+---
+
+## CUDA-Only Parallel Block `cuda25` (2026-07-03)
+
+Branch: `codex/cuda-only-iter-20260703`
+
+Protocol:
+- CPU-bound primary models were excluded for this block.
+- All five iterations used PyTorch/Transformers on `cuda:0` with AMP fp16.
+- Experiment folders use the reserved `cuda25-001` through `cuda25-005` prefix plus `cuda25-common` shared runner to reduce merge conflicts with parallel machines.
+- Runs are capped one-epoch validation probes, not final full-data submissions.
+
+| Exp ID | Folder | CUDA Model / Input | Train / Val Samples | Macro-F1 | Status |
+|---|---|---|---:|---:|---|
+| `cuda25-001` | `experiments/cuda25-001-bert-current/` | BERT, `current_prompt`, weighted CE, max_len=128 | 12000 / 3000 | 0.1757 | Reject for now |
+| `cuda25-002` | `experiments/cuda25-002-bert-recent4/` | BERT, recent 4 history + prompt, weighted CE, max_len=256 | 10000 / 2500 | 0.1519 | Reject for now |
+| `cuda25-003` | `experiments/cuda25-003-bert-trajectory/` | BERT, action trajectory + recent 4 history + prompt, weighted CE | 10000 / 2500 | 0.1616 | Reject for now |
+| `cuda25-004` | `experiments/cuda25-004-bert-meta-focal/` | BERT, meta + trajectory + recent 6 history, focal loss | 12000 / 3000 | 0.1411 | Reject for now |
+| `cuda25-005` | `experiments/cuda25-005-bert-long-full/` | BERT, meta + long history, max_len=384, gradient checkpointing | 8000 / 2000 | 0.1300 | Reject for now |
+
+Conclusion:
+- Short capped BERT fine-tuning underperformed the existing feature-engineered Trial 1 models.
+- `cuda25-001` is the best of this CUDA block and can be used as the next GPU baseline.
+- Next CUDA attempts should avoid plain BERT-from-classifier-head one-epoch probes and instead try stronger cached/backbone models, longer schedules, LoRA/adapters, sequence-pair formatting, or distillation/ensemble with the strong Trial 1 features.

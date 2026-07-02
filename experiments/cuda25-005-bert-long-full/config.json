@@ -1,0 +1,22 @@
+{
+  "experiment_id": "cuda25-005",
+  "description": "BERT CUDA with meta, longer history window, longer sequence length, gradient checkpointing.",
+  "text_mode": "meta_full_history",
+  "model_name": "bert-base-uncased",
+  "local_files_only": true,
+  "max_length": 384,
+  "epochs": 1,
+  "batch_size": 12,
+  "grad_accum_steps": 2,
+  "learning_rate": 2e-5,
+  "weight_decay": 0.01,
+  "warmup_ratio": 0.1,
+  "val_size": 0.2,
+  "max_train_samples": 8000,
+  "max_val_samples": 2000,
+  "loss": "weighted_ce",
+  "focal_gamma": 2.0,
+  "seed": 46,
+  "amp_dtype": "fp16",
+  "gradient_checkpointing": true
+}

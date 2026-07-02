@@ -18,6 +18,7 @@ import joblib
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
 from src.metrics import evaluate_predictions
+from src.utils import fit_lightgbm_with_optional_cuda, print_cuda_summary, seed_everything
 
 ALL_ACTIONS = [
     "apply_patch", "ask_user", "edit_file", "glob_pattern", "grep_search",
@@ -137,6 +138,9 @@ def load_data(data_dir=None):
     return texts, X_meta, y_idx, unique_actions
 
 def run_exp_04():
+    seed_everything(42)
+    print_cuda_summary()
+
     texts, X_meta, y_idx, classes = load_data()
     
     print("[exp-04] 2. 텍스트 TF-IDF 벡터화 (Top 12,000 N-gram)...")
@@ -154,17 +158,22 @@ def run_exp_04():
     X_train, X_val = X_comb[train_idx], X_comb[val_idx]
     y_train, y_val = y_idx[train_idx], y_idx[val_idx]
     
-    clf = lgb.LGBMClassifier(
+    lgbm_params = dict(
         n_estimators=400,
         learning_rate=0.07,
         num_leaves=63,
         class_weight='balanced',
         n_jobs=-1,
         random_state=42,
-        verbose=-1
+        verbose=-1,
     )
-    
-    clf.fit(X_train, y_train)
+    clf = fit_lightgbm_with_optional_cuda(
+        lgb.LGBMClassifier,
+        lgbm_params,
+        X_train,
+        y_train,
+        label="exp-04",
+    )
     val_preds_idx = clf.predict(X_val)
     
     idx_to_action = {i: a for i, a in enumerate(classes)}

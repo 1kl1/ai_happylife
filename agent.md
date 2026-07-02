@@ -68,3 +68,13 @@
 | **Iter 8** | `exp-08` | 이종 선형 모델 (SGDClassifier Log Loss) 상호보완성 탐색 | **0.5368** | Standalone | ✅ 완료 |
 | **Iter 9** | `exp-09` | 소수 클래스 확률 임계값 최적화 (SciPy Powell Multipliers) | **0.6188** | +0.1983 | ✅ 완료 |
 | **Iter 10** | `exp-10` | Trial 1 상위 모델 OOF Weighted Soft-Voting 및 최종 제출 패키징 | 예정 | - | ⏳ 대기 |
+
+---
+
+## 7. CUDA-Only Parallel Experiment Protocol (2026-07-03)
+- Current CUDA branch: `codex/cuda-only-iter-20260703`.
+- Next 5 iterations must be CUDA-first deep-learning experiments. Do not spend iterations on CPU-bound primary models such as LogisticRegression, TF-IDF-only classifiers, CPU LightGBM, or CPU CatBoost.
+- Use PyTorch/Transformers training loops with tensors and model weights on `cuda:0`, AMP enabled, and explicit CUDA availability checks. CPU work is allowed only for data loading, JSON parsing, tokenization, and metric aggregation.
+- Parallel experiment numbering must use a collision-resistant prefix. For this branch, reserve `cuda25-001` through `cuda25-005` and write experiment code/results under `experiments/cuda25-*/`.
+- Other machines should reserve a different prefix or numeric block before writing files, for example `cuda26-001` or `cuda25-101`, to avoid branch merge conflicts.
+- Each experiment should keep its own `config.json`, `run_exp.py`, and `metrics.json` inside its prefixed directory. Prefix-scoped shared code may live under a directory such as `experiments/cuda25-common/`; shared edits outside the reserved prefix should be avoided unless they are project-wide utilities agreed in advance.

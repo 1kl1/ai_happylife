@@ -20,6 +20,7 @@ import joblib
 # 공식 평가지표 계산 유틸리티 로드
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from src.metrics import evaluate_predictions
+from src.utils import print_cuda_summary, seed_everything
 
 def load_train_data(data_dir="./data"):
     print("[1] 학습 데이터 로드 중...")
@@ -56,6 +57,9 @@ def load_train_data(data_dir="./data"):
     return df
 
 def run_validation_and_train():
+    seed_everything(42)
+    print_cuda_summary()
+
     df = load_train_data()
     
     X = df["text"]

@@ -1,0 +1,22 @@
+{
+  "experiment_id": "cuda25-001",
+  "description": "BERT CUDA baseline using current_prompt only, class-weighted CE, AMP fp16.",
+  "text_mode": "current",
+  "model_name": "bert-base-uncased",
+  "local_files_only": true,
+  "max_length": 128,
+  "epochs": 1,
+  "batch_size": 32,
+  "grad_accum_steps": 1,
+  "learning_rate": 2e-5,
+  "weight_decay": 0.01,
+  "warmup_ratio": 0.06,
+  "val_size": 0.2,
+  "max_train_samples": 12000,
+  "max_val_samples": 3000,
+  "loss": "weighted_ce",
+  "focal_gamma": 2.0,
+  "seed": 42,
+  "amp_dtype": "fp16",
+  "gradient_checkpointing": false
+}

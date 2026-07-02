@@ -1,0 +1,22 @@
+{
+  "experiment_id": "cuda25-004",
+  "description": "BERT CUDA with session meta, trajectory, recent six history items, focal loss.",
+  "text_mode": "trajectory_meta_recent6",
+  "model_name": "bert-base-uncased",
+  "local_files_only": true,
+  "max_length": 192,
+  "epochs": 1,
+  "batch_size": 32,
+  "grad_accum_steps": 1,
+  "learning_rate": 2.5e-5,
+  "weight_decay": 0.01,
+  "warmup_ratio": 0.08,
+  "val_size": 0.2,
+  "max_train_samples": 12000,
+  "max_val_samples": 3000,
+  "loss": "focal",
+  "focal_gamma": 2.0,
+  "seed": 45,
+  "amp_dtype": "fp16",
+  "gradient_checkpointing": false
+}

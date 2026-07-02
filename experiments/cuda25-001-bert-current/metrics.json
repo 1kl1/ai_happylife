@@ -1,0 +1,41 @@
+{
+  "experiment_id": "cuda25-001",
+  "description": "BERT CUDA baseline using current_prompt only, class-weighted CE, AMP fp16.",
+  "device": "NVIDIA GeForce RTX 5090",
+  "cuda": "12.8",
+  "torch": "2.7.1+cu128",
+  "model_name": "bert-base-uncased",
+  "text_mode": "current",
+  "max_length": 128,
+  "loss": "weighted_ce",
+  "train_samples": 12000,
+  "val_samples": 3000,
+  "epochs": 1,
+  "batch_size": 32,
+  "grad_accum_steps": 1,
+  "best_macro_f1": 0.17569928804913473,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 2.3587956498463947,
+      "macro_f1": 0.17569928804913473,
+      "per_class_f1": {
+        "apply_patch": 0.2729591836734694,
+        "ask_user": 0.017857142857142856,
+        "edit_file": 0.2356020942408377,
+        "glob_pattern": 0.12285012285012285,
+        "grep_search": 0.03571428571428571,
+        "lint_or_typecheck": 0.047244094488188976,
+        "list_directory": 0.03902439024390244,
+        "plan_task": 0.25722543352601157,
+        "read_file": 0.06611570247933884,
+        "respond_only": 0.6163522012578616,
+        "run_bash": 0.42084942084942084,
+        "run_tests": 0.1708542713567839,
+        "web_search": 0.024691358024691357,
+        "write_file": 0.13245033112582782
+      }
+    }
+  ],
+  "elapsed_sec": 18.18
+}
