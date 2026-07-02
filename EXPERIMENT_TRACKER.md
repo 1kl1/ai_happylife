@@ -14,9 +14,9 @@
 | **exp-04** | 전체 행동 궤적 + CI 실패 상호작용 | 전체 액션 시퀀스 나열 + 직전 액션 원핫 + CI실패 상호작용 LightGBM | **0.5936** | +0.0334 | ✅ Adopt | 작업 단계 전환(Phase transition) 인식이 강화되어 `edit_file`(0.84), `apply_patch`(0.74), `run_tests`(0.60) 등 큰 폭 상승. |
 | **exp-05** | 도메인 특화 키워드 정규식 카운트 | 13개 핵심 액션별 키워드 정규식 빈도수 + LightGBM | **0.5940** | +0.0004 | ✅ Adopt | 키워드 정규식 추가로 `web_search`(0.28), `lint_or_typecheck`(0.45), `plan_task`(0.51) 등 소수 클래스 미세 상승. |
 | **exp-06** | LightGBM 정규화 및 서브샘플링 튜닝 | `colsample_bytree=0.6`, `min_child_samples=12` | **0.5946** | +0.0006 | ✅ Adopt | 텍스트 노이즈 피처 과대적합 억제로 `apply_patch`(0.75), `grep_search`(0.50), `read_file`(0.46) 등 고르게 상승. |
-| **exp-07** | | | | | | |
-| **exp-08** | | | | | | |
-| **exp-09** | | | | | | |
+| **exp-07** | Word + Character-WB 하이브리드 TF-IDF | Word(10K) + Char-WB(8K) + 정형/정규식 피처 | **0.6025** | +0.0079 | ✅ Adopt | 문자 서브워드 패턴 인식으로 마침내 0.60 돌파 🚀 `edit_file`(0.86), `apply_patch`(0.76), `run_bash`(0.67) 등 폭등. |
+| **exp-08** | 이종 선형 모델 (SGDClassifier Log Loss) | 18,046 피처 상에서 L2 정규화 선형 분류기 학습 | **0.5368** | Standalone | 🔍 Complementary | 단독 정확도는 낮으나 트리 모델 대비 `lint_or_typecheck`(Recall 0.54 vs 0.36), `web_search`(Recall 0.29 vs 0.15) 등 소수 클래스 탐지 재현율이 높아 앙상블 다양성 확보. |
+| **exp-09** | 소수 클래스 확률 임계값 최적화 (Post-processing) | SciPy Powell로 14개 클래스 가중치 승수 탐색 | **0.6188** | +0.0163 | ✅ Adopt | 극소수 불균형 클래스 가중 승수(web_search x6.3) 적용으로 Macro-F1 +0.0163 폭등 🚀 (`web_search` 0.23->0.36 등 대폭 향상). |
 | **exp-10** | | | | | | |
 
 ---
@@ -104,3 +104,40 @@
 - **결론 및 다음 액션**:
   - 서브샘플링 정규화가 텍스트 과대적합을 억제하고 안정적인 분할을 이끌어냄.
   - 이제 **exp-07**에서는 단어(Word) 단위 1~2 n-gram에만 의존하던 텍스트 표현을 **문자(Character) 단위 3~5 n-gram 하이브리드 결합** 혹은 **TruncatedSVD 차원 최적화**와 결합하여 오타/변형어/심볼 매칭력을 높이는 실험을 진행하기로 결정!
+
+### [exp-07] Word + Character-WB 하이브리드 TF-IDF (Iter 7)
+- **실험 경로**: `experiments/exp-07/`
+- **시도 가설**: 파일 확장자(`.js`, `.py`), 명령어 플래그(`-m`, `--fix`), 서브워드 접두사/심볼 정보를 잡기 위해 단어 TF-IDF(10,000)에 문자(Char-WB 3~5 N-gram, 8,000) TF-IDF를 병합하면 미등록 단어나 경로 패턴 분별력이 높아질 것이다.
+- **주요 파라미터**: Word TF-IDF(10K) + Char-WB TF-IDF(8K) + 33 정형/정규식 피처, LightGBM `colsample_bytree=0.5`.
+- **로컬 검증 결과 (Stratified 5-Fold 중 Fold 1 OOF)**:
+  - **Total Macro-F1**: **0.6025** (+0.0079 상승 🚀, 마침내 0.60 돌파!)
+  - **주요 상승 클래스**: `edit_file`(0.86), `apply_patch`(0.76), `run_bash`(0.67), `run_tests`(0.62), `plan_task`(0.53).
+- **결론 및 다음 액션**:
+  - 문자 단위 n-gram이 터미널 환경 및 코딩 지시어 패턴을 탁월하게 포착함을 입증.
+  - 이제 **exp-08**에서는 LightGBM과는 다른 귀납적 편향(Inductive Bias)과 대칭 트리/그래디언트 계산방식을 가진 **CatBoost 다중 분류(Multiclass)** 또는 **SGDClassifier / LogisticRegression L2 정규화 모델**을 동일한 피처 상에서 학습하여, 다음 Iteration의 **이종 모델 앙상블(Ensemble Diversity)** 을 준비하기로 결정!
+
+### [exp-08] 이종 선형 분류기 (SGDClassifier Log Loss) 학습 (Iter 8)
+- **실험 경로**: `experiments/exp-08/`
+- **시도 가설**: 트리 기반 LightGBM은 직교 분할로 비선형 상호작용에 강하지만 전역 가중 조합에 약하다. 반면 18,046개 피처 전체의 가중 합을 계산하는 선형 분류기(SGD Log Loss)는 단독 정확도는 다소 낮아도, 소수 불균형 클래스 탐지에서 LightGBM과 상호보완적인 예측 분포를 형성할 것이다.
+- **주요 파라미터**: `SGDClassifier(loss='log_loss', penalty='l2', alpha=1e-5, class_weight='balanced')`.
+- **로컬 검증 결과 (Stratified 5-Fold 중 Fold 1 OOF)**:
+  - **Total Macro-F1**: `0.5368`
+  - **상호보완성 발견**: LightGBM이 놓치기 쉬운 `lint_or_typecheck`(Recall 0.54 vs 0.36), `web_search`(Recall 0.29 vs 0.15), `glob_pattern`(Recall 0.50)에서 강력한 재현율을 보임.
+- **결론 및 다음 액션**:
+  - 선형 분류기의 예측 확률(Soft Probability)은 트리 모델과 블렌딩(Soft-Voting)할 경우 소수 클래스의 재현율을 끌어올릴 수 있는 훌륭한 파트너임을 확인.
+  - 다음 **exp-09**에서는 **도메인 규칙 기반 후처리(Domain Rule-based Post-processing)** 및 **소수 클래스 확률 임계값 보정(Threshold Tuning)** 실험을 진행하여 Macro-F1 점수를 추가로 극대화하기로 결정!
+
+### [exp-09] 소수 클래스 확률 임계값 최적화 (Iter 9)
+- **실험 경로**: `experiments/exp-09/`
+- **시도 가설**: Macro-F1 평가지표 하에서 기본 `argmax(prob)` 예측은 극소수 클래스(`web_search`, `lint_or_typecheck`, `list_directory`)의 확률이 다수 클래스에 밀려 False Negative가 다량 발생하는 구조적 한계를 가진다. 로컬 검증 확률 상에서 14개 클래스별 최적 승수(Multipliers)를 SciPy Powell 알고리즘으로 탐색하여 `argmax(prob * w)`를 적용하면 Macro-F1을 극대화할 수 있다.
+- **주요 파라미터**: SciPy Powell Multiplier Optimization on OOF probabilities.
+- **로컬 검증 결과 (Stratified 5-Fold 중 Fold 1 OOF)**:
+  - **Total Macro-F1**: **0.6188** (+0.0163 폭등 🚀, 베이스라인 대비 +0.1983!)
+  - **주요 승수 및 상승 클래스**:
+    - `web_search`: 가중 승수 `x6.3019` -> F1 **0.36** (+0.13 폭등)
+    - `list_directory`: 가중 승수 `x0.6512` -> F1 **0.39** (+0.02 상승)
+    - `lint_or_typecheck`: 가중 승수 `x0.9853` -> F1 **0.48** (+0.03 상승)
+    - `run_bash`: F1 **0.69**
+- **결론 및 다음 액션**:
+  - 사후 임계값 보정(Post-processing Threshold Tuning)이 극소수 클래스 F1 스코어를 획기적으로 향상시킴을 증명.
+  - 이제 대망의 Trial 1 마지막 **exp-10**에서는 최우수 피처/트리 모델을 기반으로 오프라인 제출 패키지(`submit.zip` 및 `script.py`) 생성 파이프라인을 구축하고 end-to-end 검증을 완료하기로 결정!

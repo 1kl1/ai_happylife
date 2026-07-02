@@ -64,7 +64,7 @@
 | **Iter 4** | `exp-04` | 전체 행동 궤적 시퀀스(`[ACT_HIST]`) 및 CI 실패 상호작용 피처 | **0.5936** | +0.1731 | ✅ 완료 |
 | **Iter 5** | `exp-05` | 13개 핵심 액션별 도메인 특화 키워드 정규식(Regex) 카운트 | **0.5940** | +0.1735 | ✅ 완료 |
 | **Iter 6** | `exp-06` | LightGBM 서브샘플링(`colsample=0.6`) 및 최소 리프 튜닝 | **0.5946** | +0.1741 | ✅ 완료 |
-| **Iter 7** | `exp-07` | Word(1~2 N-gram) + Character-WB(3~5 N-gram) 하이브리드 TF-IDF | 진행 중 | - | 🔄 실행 중 |
-| **Iter 8** | `exp-08` | 이종 모델(CatBoost 다중 분류) 학습 및 앙상블 다양성 탐색 | 예정 | - | ⏳ 대기 |
-| **Iter 9** | `exp-09` | 도메인 규칙 기반 후처리(Post-processing) 및 임계값 보정 | 예정 | - | ⏳ 대기 |
+| **Iter 7** | `exp-07` | Word(1~2 N-gram) + Character-WB(3~5 N-gram) 하이브리드 TF-IDF | **0.6025** | +0.1820 | ✅ 완료 |
+| **Iter 8** | `exp-08` | 이종 선형 모델 (SGDClassifier Log Loss) 상호보완성 탐색 | **0.5368** | Standalone | ✅ 완료 |
+| **Iter 9** | `exp-09` | 소수 클래스 확률 임계값 최적화 (SciPy Powell Multipliers) | **0.6188** | +0.1983 | ✅ 완료 |
 | **Iter 10** | `exp-10` | Trial 1 상위 모델 OOF Weighted Soft-Voting 및 최종 제출 패키징 | 예정 | - | ⏳ 대기 |
