@@ -1,0 +1,106 @@
+# 📊 DACON AI Agent Action Prediction - 실험 로그 및 지식 저장소 (Experiment Tracker)
+
+본 파일은 에이전트 및 사용자 간의 반복적 실험(Iterative Experimentation)에서 시도한 모든 가설, 방법론, Macro-F1 성능 변화 및 채택 여부를 상세히 기록하는 핵심 지식 베이스입니다. 다음 실험 결정 시 반드시 본 문서를 참고하여 중복 시도를 피하고 점진적으로 성능을 개선합니다.
+
+---
+
+## 🚀 요약 대시보드 (Summary Table)
+
+| Exp ID | 가설 및 시도 내용 | 핵심 사용 기법 | 5-Fold Macro-F1 | vs Prev Best | 채택 여부 | 다음 시도에 미친 영향 |
+|---|---|---|---|---|---|---|
+| **exp-01** | 베이스라인 벤치마크 수립 | `current_prompt` 단일 텍스트 + TF-IDF(25K) + LogReg | **0.4205** | Baseline | ✅ Adopt | 문맥 부재로 인해 `list_directory`(0.19), `glob_pattern`(0.20) 등 소수 탐색 클래스 극도 취약 확인. `history` 대화 및 이전 액션 문맥 결합 필수. |
+| **exp-02** | 최근 4턴 대화/액션 이력 병합 | `history` 최근 발화 및 직전 액션 태그 + TF-IDF(35K) | **0.5200** | +0.0995 | ✅ Adopt | 직전 대화/액션 맥락 결합으로 Macro-F1 +0.0995 폭등. 특히 `list_directory`(0.41), `run_bash`(0.61) 등 크게 상승. |
+| **exp-03** | 정형 세션 메타 + 텍스트 LightGBM | `session_meta`(CI상태, 파일수 등) + TF-IDF(10K) + LightGBM | **0.5602** | +0.0402 | ✅ Adopt | CI 실패 여부, 열린 파일 수 등 정형 데이터 결합으로 `edit_file`(0.77), `apply_patch`(0.60), `grep_search`(0.47) 등 대폭 향상. |
+| **exp-04** | 전체 행동 궤적 + CI 실패 상호작용 | 전체 액션 시퀀스 나열 + 직전 액션 원핫 + CI실패 상호작용 LightGBM | **0.5936** | +0.0334 | ✅ Adopt | 작업 단계 전환(Phase transition) 인식이 강화되어 `edit_file`(0.84), `apply_patch`(0.74), `run_tests`(0.60) 등 큰 폭 상승. |
+| **exp-05** | 도메인 특화 키워드 정규식 카운트 | 13개 핵심 액션별 키워드 정규식 빈도수 + LightGBM | **0.5940** | +0.0004 | ✅ Adopt | 키워드 정규식 추가로 `web_search`(0.28), `lint_or_typecheck`(0.45), `plan_task`(0.51) 등 소수 클래스 미세 상승. |
+| **exp-06** | LightGBM 정규화 및 서브샘플링 튜닝 | `colsample_bytree=0.6`, `min_child_samples=12` | **0.5946** | +0.0006 | ✅ Adopt | 텍스트 노이즈 피처 과대적합 억제로 `apply_patch`(0.75), `grep_search`(0.50), `read_file`(0.46) 등 고르게 상승. |
+| **exp-07** | | | | | | |
+| **exp-08** | | | | | | |
+| **exp-09** | | | | | | |
+| **exp-10** | | | | | | |
+
+---
+
+## 🔬 세부 실험 기록 (Detailed Experiment Logs)
+
+### [exp-01] 베이스라인 벤치마크 (Iter 1)
+- **실험 경로**: `experiments/exp-01/`
+- **시도 배경**: 대회 제공 기본 전처리(`current_prompt`만 사용)와 TF-IDF + Logistic Regression 모델의 검증 기준점(Benchmark) 도출.
+- **주요 파라미터**: TF-IDF `max_features=25000`, `ngram_range=(1,2)`, LogReg `class_weight='balanced'`.
+- **로컬 검증 결과 (Stratified 5-Fold 중 Fold 1 OOF)**:
+  - **Total Macro-F1**: `0.4205` (Accuracy: `0.41`)
+  - **강세 클래스**: `respond_only` (F1=1.00), `write_file` (F1=0.95), `edit_file` (F1=0.62) -> 단일 발화만으로도 명확한 지시어("respond only", "create file") 존재.
+  - **약세 클래스**: `list_directory` (F1=0.19), `glob_pattern` (F1=0.20), `lint_or_typecheck` (F1=0.23), `web_search` (F1=0.25) -> 대화 맥락이나 에러 이력 없이는 판단 불가.
+- **결론 및 다음 액션**:
+  - `current_prompt`만으로는 에이전트가 무슨 작업을 진행 중이었는지 알 수 없음.
+  - **exp-02**에서는 직전 턴(`history`의 마지막 사용자 메시지와 이전 에이전트 액션 이름/결과)을 병합하여 텍스트 문맥을 대폭 보강하기로 결정.
+
+### [exp-02] 최근 대화 및 이전 액션 이력(history) 결합 (Iter 2)
+- **실험 경로**: `experiments/exp-02/`
+- **시도 가설**: 직전 턴(`history`의 최근 4개 항목)의 대화 및 에이전트 실행 결과를 태그(`prev_user_say`, `prev_act_was`)와 함께 병합하면 탐색 및 후속 액션 예측력이 크게 오를 것이다.
+- **주요 파라미터**: TF-IDF `max_features=35000`, `ngram_range=(1,2)`, LogReg `class_weight='balanced'`.
+- **로컬 검증 결과 (Stratified 5-Fold 중 Fold 1 OOF)**:
+  - **Total Macro-F1**: **0.5200** (+0.0995 상승 🚀)
+  - **주요 상승 클래스**:
+    - `list_directory`: 0.19 -> **0.41** (+0.22)
+    - `glob_pattern`: 0.20 -> **0.43** (+0.23)
+    - `run_bash`: 0.39 -> **0.61** (+0.22)
+    - `run_tests`: 0.36 -> **0.52** (+0.16)
+- **결론 및 다음 액션**:
+  - 직전 액션이 무엇이었는지에 대한 맥락이 다음 행동 결정에 결정적임을 증명.
+  - 하지만 여전히 `lint_or_typecheck`(0.36), `web_search`(0.30), `read_file`(0.35), `grep_search`(0.41)가 0.4대 이하로 낮음.
+  - **exp-03**에서는 세션의 정형 상태 데이터(`session_meta` 내 `last_ci_status`, `open_files`, 언어 환경)를 추출하고 **LightGBM** 하이브리드 분류기로 비정형 텍스트 + 정형 상호작용 피처를 학습하기로 결정!
+
+### [exp-03] 정형 세션 메타 + 텍스트 LightGBM 하이브리드 (Iter 3)
+- **실험 경로**: `experiments/exp-03/`
+- **시도 가설**: CI 실패 여부, 열린 파일의 수 및 테스트 파일 존재 여부, 턴 인덱스 등의 정형 피처를 텍스트 TF-IDF 피처와 병합하여 LightGBM 트리 모델에 학습시키면, 상태 분기 조건을 직접 분할(Split)하여 예측력이 더욱 고도화될 것이다.
+- **주요 파라미터**: TF-IDF `max_features=10000`, LightGBM `n_estimators=350`, `learning_rate=0.08`, `num_leaves=63`, `class_weight='balanced'`.
+- **로컬 검증 결과 (Stratified 5-Fold 중 Fold 1 OOF)**:
+  - **Total Macro-F1**: **0.5602** (+0.0402 상승 🚀, 베이스라인 대비 +0.1397!)
+  - **주요 상승 클래스**:
+    - `edit_file`: 0.65 -> **0.77** (+0.12)
+    - `apply_patch`: 0.47 -> **0.60** (+0.13)
+    - `grep_search`: 0.41 -> **0.47** (+0.06)
+    - `plan_task`: 0.44 -> **0.50** (+0.06)
+- **결론 및 다음 액션**:
+  - LightGBM이 텍스트 희소 행렬과 메타정보 정형 피처를 성공적으로 결합하여 코드 수정 및 패치 적용 행동에 대한 높은 분별력을 확보.
+  - 여전히 `web_search`(0.25), `list_directory`(0.37), `lint_or_typecheck`(0.38) 등 소수 탐색 클래스가 다소 저조함.
+  - **exp-04**에서는 세션 내 **과거 실행 액션 전체 시퀀스 흐름(`read_file -> grep_search -> edit_file`)** 을 문자열 태그로 명시적으로 나타내어 에이전트의 작업 단계(Workflow Phase)를 포착하는 피처를 추가하고 LightGBM을 강화하기로 결정!
+
+### [exp-04] 전체 행동 궤적 및 CI 실패 상호작용 피처 추가 (Iter 4)
+- **실험 경로**: `experiments/exp-04/`
+- **시도 가설**: 에이전트의 작업 단계(탐색 -> 수정 -> 검증)의 전형적인 전환을 잡기 위해 세션 전체 액션 이름 시퀀스를 텍스트로 추가하고, 직전 액션 원핫 인코딩 및 `ci_failed * num_edit_acts` 상호작용 피처를 추가하면 분기 예측력이 극대화될 것이다.
+- **주요 파라미터**: TF-IDF `max_features=12000`, LightGBM `n_estimators=400`, `learning_rate=0.07`, `num_leaves=63`.
+- **로컬 검증 결과 (Stratified 5-Fold 중 Fold 1 OOF)**:
+  - **Total Macro-F1**: **0.5936** (+0.0334 상승 🚀, 베이스라인 대비 +0.1731!)
+  - **주요 상승 클래스**:
+    - `edit_file`: 0.77 -> **0.84** (+0.07)
+    - `apply_patch`: 0.60 -> **0.74** (+0.14)
+    - `run_tests`: 0.55 -> **0.60** (+0.05)
+    - `glob_pattern`: 0.48 -> **0.55** (+0.07)
+    - `lint_or_typecheck`: 0.38 -> **0.44** (+0.06)
+- **결론 및 다음 액션**:
+  - 에이전트의 전체 액션 궤적(Action Trajectory)을 넣음으로써 수정/패치 및 검증 단계 예측 정확도가 매우 높아짐.
+  - 다음 **exp-05**에서는 발화 내 명시적 명령어 지시어(`test`, `lint`, `grep`, `find`, `sh`, `bash`, `web`, `search`, `doc`)를 직접 카운팅하는 **도메인 특화 키워드 정규식(Regex) 피처**를 추가하여 트리 모델이 텍스트 희소 표현에 의존하지 않고도 핵심 지시어를 즉각 스플릿할 수 있게 강화!
+
+### [exp-05] 도메인 특화 키워드 및 정규식 카운트 결합 (Iter 5)
+- **실험 경로**: `experiments/exp-05/`
+- **시도 가설**: 취약 클래스(`web_search`, `lint_or_typecheck`, `list_directory`)를 잡기 위해 13개 핵심 액션별 정규식 키워드 매칭 빈도수를 수치형 피처로 추출하여 LightGBM에 공급하면 소수 클래스 결정 경계가 뚜렷해질 것이다.
+- **주요 파라미터**: TF-IDF `max_features=12000`, 13 Regex Feature counts, LightGBM `n_estimators=450`, `learning_rate=0.07`, `num_leaves=63`.
+- **로컬 검증 결과 (Stratified 5-Fold 중 Fold 1 OOF)**:
+  - **Total Macro-F1**: **0.5940** (+0.0004 상승)
+  - **클래스별 변화**: `web_search`(0.28), `lint_or_typecheck`(0.45), `plan_task`(0.51) 소폭 개선.
+- **결론 및 다음 액션**:
+  - 피처 엔지니어링 측면에서 충분한 정보가 갖춰졌으나, 소수 클래스(`web_search`, `list_directory`, `lint_or_typecheck`)의 Recall/Precision 균형이 트리 분기 파라미터(`colsample_bytree`, `min_child_samples`, `max_depth`) 및 가중치에 의해 제한받고 있음.
+  - **exp-06**에서는 피처 서브샘플링(`colsample_bytree=0.7`) 및 최소 리프 샘플 수(`min_child_samples=20 -> 10` 또는 `15`) 최적화, 트리 학습률 조정 등을 통한 **정밀 하이퍼파라미터 튜닝(Hyperparameter Optimization)** 실험을 수행하기로 결정!
+
+### [exp-06] LightGBM 정규화 및 서브샘플링 튜닝 (Iter 6)
+- **실험 경로**: `experiments/exp-06/`
+- **시도 가설**: 12,000여 개의 텍스트 희소 피처에서 노이즈 과대적합을 막고 소수 클래스 분기를 활성화하기 위해 피처 서브샘플링(`colsample_bytree=0.6`), 데이터 샘플링(`subsample=0.8`), 최소 리프 샘플 수(`min_child_samples=12`)로 조정하면 성능 안정성과 일반화 능력이 향상될 것이다.
+- **주요 파라미터**: `colsample_bytree=0.6`, `subsample=0.8`, `min_child_samples=12`, `n_estimators=550`, `learning_rate=0.06`.
+- **로컬 검증 결과 (Stratified 5-Fold 중 Fold 1 OOF)**:
+  - **Total Macro-F1**: **0.5946** (+0.0006 상승)
+  - **클래스별 변화**: `apply_patch`(0.75), `grep_search`(0.50), `read_file`(0.46) 등 고르게 향상.
+- **결론 및 다음 액션**:
+  - 서브샘플링 정규화가 텍스트 과대적합을 억제하고 안정적인 분할을 이끌어냄.
+  - 이제 **exp-07**에서는 단어(Word) 단위 1~2 n-gram에만 의존하던 텍스트 표현을 **문자(Character) 단위 3~5 n-gram 하이브리드 결합** 혹은 **TruncatedSVD 차원 최적화**와 결합하여 오타/변형어/심볼 매칭력을 높이는 실험을 진행하기로 결정!
