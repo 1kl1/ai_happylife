@@ -1,0 +1,26 @@
+{
+  "experiment_id": "slm27-060",
+  "description": "LFM2.5-1.2B custom seq-cls head + LoRA + KD probe (rich_v5, len512).",
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 0.33711519231673864,
+      "macro_f1": 0.7332590412146907,
+      "elapsed_sec": 1864.3
+    },
+    {
+      "epoch": 2,
+      "loss": 0.13253746657658902,
+      "macro_f1": 0.7577026987916946,
+      "elapsed_sec": 3638.8
+    },
+    {
+      "epoch": 3,
+      "loss": 0.11139662016555667,
+      "macro_f1": 0.7637869373243581,
+      "elapsed_sec": 5350.2
+    }
+  ],
+  "aborted": null,
+  "elapsed_sec": 5350.2
+}

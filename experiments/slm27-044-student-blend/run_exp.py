@@ -93,6 +93,9 @@ def main():
         ("gen2_s7", "slm27-053-round2-s7"),
         ("koelectra", "slm27-055-koelectra-distill"),
         ("krelectra", "slm27-056-krelectra-distill"),
+        ("lfm", "slm27-060-lfm25-3ep"),
+        ("lfm5", "slm27-061-lfm25-5ep"),
+        ("lfm_full", "slm27-062-lfm25-fullft"),
     ]:
         tdir = ROOT / "experiments" / folder
         if (tdir / "val_probs.npy").exists() and np.array_equal(np.load(tdir / "val_idx.npy"), val_idx):
@@ -152,6 +155,20 @@ def main():
     if "krelectra" in scores:
         subsets["budget_plus_krelectra"] = ["gen2", "student_12ep", "xgb_gpu", "krelectra"]
         subsets["budget_plus_both_electra"] = ["gen2", "student_12ep", "xgb_gpu", "koelectra", "krelectra"]
+    if "lfm" in scores:
+        subsets["lfm_only"] = ["lfm"]
+        subsets["gen2_lfm"] = ["gen2", "lfm"]
+        subsets["budget_plus_lfm"] = ["gen2", "student_12ep", "xgb_gpu", "lfm"]
+        subsets["gen2pair_lfm_xgb"] = ["gen2", "gen2_s7", "lfm", "xgb_gpu"]
+        subsets["lfm_s12_xgb"] = ["lfm", "student_12ep", "xgb_gpu"]
+    if "lfm5" in scores:
+        subsets["gen2_lfm5"] = ["gen2", "lfm5"]
+        subsets["gen2_lfm_lfm5"] = ["gen2", "lfm", "lfm5"]
+        subsets["gen2pair_lfm_lfm5_xgb"] = ["gen2", "gen2_s7", "lfm", "lfm5", "xgb_gpu"]
+    if "lfm_full" in scores:
+        subsets["gen2_lfmfull"] = ["gen2", "lfm_full"]
+        subsets["gen2_lfmfull_lfm"] = ["gen2", "lfm_full", "lfm"]
+        subsets["gen2pair_lfmfull_xgb"] = ["gen2", "gen2_s7", "lfm_full", "xgb_gpu"]
 
     rng = np.random.default_rng(42)
     result = {"experiment_id": "slm27-044", "subsets": {}}
