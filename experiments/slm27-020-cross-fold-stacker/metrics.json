@@ -1,0 +1,59 @@
+{
+  "experiment_id": "slm27-020",
+  "description": "Cross-fold stacking: LogReg meta-learner trained on fold-2 member probs, evaluated on fold-1.",
+  "members": [
+    "linear_svc_full",
+    "linear_svc_full_v2",
+    "ridge_lean",
+    "ridge_lean_v2",
+    "sgd_log_full_v2",
+    "xgb_gpu"
+  ],
+  "variants": {
+    "logreg_C0.5_plain": {
+      "fold1_macro": 0.6944000683582038,
+      "fold1_frozen_mult": 0.6965404848886333
+    },
+    "logreg_C0.5_balanced": {
+      "fold1_macro": 0.6795818123145476,
+      "fold1_frozen_mult": 0.6869064935754168
+    },
+    "logreg_C1.5_plain": {
+      "fold1_macro": 0.6921586905327849,
+      "fold1_frozen_mult": 0.6910963183311486
+    },
+    "logreg_C1.5_balanced": {
+      "fold1_macro": 0.6765854862615456,
+      "fold1_frozen_mult": 0.6846968833378412
+    },
+    "logreg_C4.0_plain": {
+      "fold1_macro": 0.6897451062971596,
+      "fold1_frozen_mult": 0.6887158428265965
+    },
+    "logreg_C4.0_balanced": {
+      "fold1_macro": 0.6759725906086876,
+      "fold1_frozen_mult": 0.690258833299816
+    }
+  },
+  "best": {
+    "macro_f1": 0.6965404848886333,
+    "mode": "logreg_C0.5_plain_mult"
+  },
+  "best_per_class_f1": {
+    "apply_patch": 0.9096774193548387,
+    "ask_user": 0.5629887054735013,
+    "edit_file": 0.958185053380783,
+    "glob_pattern": 0.6207233626588465,
+    "grep_search": 0.5036020583190395,
+    "lint_or_typecheck": 0.6181061394380853,
+    "list_directory": 0.4432624113475177,
+    "plan_task": 0.5398886827458256,
+    "read_file": 0.5163538873994639,
+    "respond_only": 0.9946576007770762,
+    "run_bash": 0.7811691670977755,
+    "run_tests": 0.7601476014760148,
+    "web_search": 0.5594713656387665,
+    "write_file": 0.9833333333333333
+  },
+  "elapsed_sec": 107.59
+}

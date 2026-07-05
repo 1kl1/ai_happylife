@@ -1,0 +1,26 @@
+{
+  "experiment_id": "slm26-018",
+  "description": "Transductive future-history rule with terminal respond_only fallback for rows without a following step.",
+  "val_samples": 14000,
+  "future_rule_coverage": 0.8317857142857142,
+  "future_rule_covered_accuracy": 1.0,
+  "terminal_fallback_action": "respond_only",
+  "terminal_fallback_count": 2355,
+  "macro_f1": 0.917916865328244,
+  "per_class_f1": {
+    "apply_patch": 0.9325221238938053,
+    "ask_user": 0.8702928870292888,
+    "edit_file": 0.9548538011695906,
+    "glob_pattern": 0.9493041749502982,
+    "grep_search": 0.9502118644067796,
+    "lint_or_typecheck": 0.9051620648259304,
+    "list_directory": 0.9610077984403119,
+    "plan_task": 0.9612403100775194,
+    "read_file": 0.9577702702702703,
+    "respond_only": 0.6106194690265486,
+    "run_bash": 0.94375,
+    "run_tests": 0.9396051103368177,
+    "web_search": 0.9549180327868853,
+    "write_file": 0.9595782073813708
+  }
+}

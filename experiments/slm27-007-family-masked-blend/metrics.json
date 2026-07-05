@@ -1,0 +1,43 @@
+{
+  "experiment_id": "slm27-007",
+  "description": "Apply a high-accuracy family router as a mask over the strongest future-history-free linear blend.",
+  "feature_shape_full": [
+    70000,
+    115227
+  ],
+  "family_macro_f1": 0.9709839898702699,
+  "base_blend_macro_f1": 0.6420780539014019,
+  "masked": {
+    "0.0": 0.6510199837075159,
+    "0.02": 0.6510199837075159,
+    "0.05": 0.6510199837075159,
+    "0.1": 0.6510858566779812,
+    "0.2": 0.6511512467666184,
+    "margin_0.0": 0.6510199837075159,
+    "margin_0.04": 0.6527962896934288,
+    "margin_0.08": 0.6539784380448894,
+    "margin_0.12": 0.6558163821530613,
+    "margin_0.18": 0.6556714447427865
+  },
+  "best": {
+    "macro_f1": 0.6558163821530613,
+    "mode": "margin=0.12"
+  },
+  "best_per_class_f1": {
+    "apply_patch": 0.8150651859005311,
+    "ask_user": 0.5221674876847291,
+    "edit_file": 0.895800933125972,
+    "glob_pattern": 0.4375,
+    "grep_search": 0.47938001660669805,
+    "lint_or_typecheck": 0.49448123620309054,
+    "list_directory": 0.4272644098810613,
+    "plan_task": 0.5596153846153846,
+    "read_file": 0.43725815367606413,
+    "respond_only": 0.9980694980694981,
+    "run_bash": 0.7385390428211587,
+    "run_tests": 0.6742620403935785,
+    "web_search": 0.5283018867924528,
+    "write_file": 0.9813874788494078
+  },
+  "elapsed_sec": 489.83
+}

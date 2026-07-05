@@ -1,0 +1,26 @@
+{
+  "experiment_id": "slm27-026",
+  "description": "Honest fold-2 validation of the frozen deploy_5 recipe (weights+multipliers tuned on fold-1 only).",
+  "recipe": "deploy_5",
+  "fold1_tuned_macro_f1": 0.7489253848422791,
+  "fold2_raw_macro_f1": 0.7494297281257191,
+  "fold2_frozen_macro_f1": 0.7490953947230964,
+  "gap": -0.0002,
+  "per_class_f1_fold2": {
+    "apply_patch": 0.9519832985386222,
+    "ask_user": 0.6641998149861239,
+    "edit_file": 0.9757184228113166,
+    "glob_pattern": 0.6620246384574183,
+    "grep_search": 0.6178732431715726,
+    "lint_or_typecheck": 0.6459054209919262,
+    "list_directory": 0.47610208816705335,
+    "plan_task": 0.6741996233521658,
+    "read_file": 0.5585779692970644,
+    "respond_only": 1.0,
+    "run_bash": 0.8284435604177026,
+    "run_tests": 0.8038176033934252,
+    "web_search": 0.6368932038834951,
+    "write_file": 0.9915966386554622
+  },
+  "elapsed_sec": 0.06
+}

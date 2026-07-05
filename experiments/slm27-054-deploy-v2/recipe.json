@@ -1,0 +1,29 @@
+{
+  "members": [
+    "gen2_l448",
+    "student_base_12ep",
+    "xgb_gpu"
+  ],
+  "weights": {
+    "gen2": 0.6455898408310294,
+    "student_12ep": 0.21550854338408862,
+    "xgb_gpu": 0.13890161578488194
+  },
+  "multipliers": {
+    "apply_patch": 0.568209623454815,
+    "ask_user": 1.318679899123607,
+    "edit_file": 0.917446064003444,
+    "glob_pattern": 0.5144974728666545,
+    "grep_search": 1.047420809872401,
+    "lint_or_typecheck": 0.9911582451525509,
+    "list_directory": 1.0297129298681114,
+    "plan_task": 0.8336316377104398,
+    "read_file": 0.9995631001200793,
+    "respond_only": 1.860423250048664,
+    "run_bash": 1.1129179567887302,
+    "run_tests": 0.987265118001221,
+    "web_search": 0.9495141289594241,
+    "write_file": 0.5353268960979142
+  },
+  "fold1_tuned_macro_f1": 0.7684789647479905
+}

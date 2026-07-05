@@ -1,0 +1,97 @@
+{
+  "experiment_id": "slm27-014",
+  "description": "Grand blend of cached XGB/linear/v2-feature/transformer probabilities with family mask.",
+  "members": [
+    "deberta_long",
+    "deberta_v4",
+    "klue_roberta",
+    "klue_v4",
+    "klue_v4_12ep",
+    "linear_svc_full",
+    "linear_svc_full_v2",
+    "ridge_lean",
+    "ridge_lean_v2",
+    "sgd_log_full",
+    "sgd_log_full_v2",
+    "xgb_gpu"
+  ],
+  "member_macro": {
+    "deberta_long": 0.46446641325059873,
+    "deberta_v4": 0.7170694296440481,
+    "klue_roberta": 0.4022932752250214,
+    "klue_v4": 0.7334136367898828,
+    "klue_v4_12ep": 0.7314021665099919,
+    "linear_svc_full": 0.6273483617122029,
+    "linear_svc_full_v2": 0.6519553344167672,
+    "ridge_lean": 0.5329296769843942,
+    "ridge_lean_v2": 0.5646483563248619,
+    "sgd_log_full": 0.6083043000142918,
+    "sgd_log_full_v2": 0.601612171106695,
+    "xgb_gpu": 0.6450695203442861
+  },
+  "best_blend": {
+    "macro_f1": 0.747710175128692,
+    "tuned_macro_f1": 0.7515954289703514,
+    "model_weights": {
+      "deberta_long": 0.11698760947425058,
+      "deberta_v4": 0.15288222679437696,
+      "klue_roberta": 0.03507444426038989,
+      "klue_v4": 0.09788466570013467,
+      "klue_v4_12ep": 0.191583002295126,
+      "linear_svc_full": 0.012083974828366333,
+      "linear_svc_full_v2": 0.057840074835806575,
+      "ridge_lean": 0.09365262317639053,
+      "ridge_lean_v2": 0.09364517904446183,
+      "sgd_log_full": 0.029976778717316428,
+      "sgd_log_full_v2": 0.008732668317294474,
+      "xgb_gpu": 0.10965675255608573
+    },
+    "multipliers": {
+      "apply_patch": 0.6666386818568276,
+      "ask_user": 1.115661364758589,
+      "edit_file": 1.097541903821367,
+      "glob_pattern": 1.015501519712804,
+      "grep_search": 0.8813927724494013,
+      "lint_or_typecheck": 1.117766531503365,
+      "list_directory": 1.013596842428296,
+      "plan_task": 1.1155345004352235,
+      "read_file": 1.114375738991523,
+      "respond_only": 1.1160280294147553,
+      "run_bash": 1.2492929204628995,
+      "run_tests": 0.9993108655087434,
+      "web_search": 1.079663036159805,
+      "write_file": 0.4176952924963996
+    }
+  },
+  "mask_results": {
+    "margin_0.0": 0.7196021372333605,
+    "margin_0.06": 0.7255972153319963,
+    "margin_0.1": 0.7288640876898355,
+    "margin_0.14": 0.7322360129954176,
+    "margin_0.2": 0.7376623479411777,
+    "margin_0.26": 0.7415859928887077,
+    "prior_alpha_0.1": 0.7471811915781031,
+    "prior_alpha_0.2": 0.7443115256836437
+  },
+  "best": {
+    "macro_f1": 0.7515954289703514,
+    "mode": "no_mask"
+  },
+  "best_per_class_f1": {
+    "apply_patch": 0.9467700258397933,
+    "ask_user": 0.6043737574552683,
+    "edit_file": 0.9747824146395894,
+    "glob_pattern": 0.6596306068601583,
+    "grep_search": 0.5913911416094823,
+    "lint_or_typecheck": 0.6784922394678492,
+    "list_directory": 0.4827902707664066,
+    "plan_task": 0.6607617360496014,
+    "read_file": 0.5826996197718631,
+    "respond_only": 1.0,
+    "run_bash": 0.8258906171600602,
+    "run_tests": 0.8010610079575596,
+    "web_search": 0.7153846153846154,
+    "write_file": 0.9983079526226735
+  },
+  "elapsed_sec": 4.31
+}

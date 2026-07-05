@@ -1,0 +1,265 @@
+{
+  "experiment_id": "slm26-023",
+  "description": "OOF retuning of the existing four terminal LogReg ensemble weights and class multipliers.",
+  "folds": [
+    {
+      "fold": 1,
+      "terminal_val_samples": 2355,
+      "elapsed_sec": 43.93
+    },
+    {
+      "fold": 2,
+      "terminal_val_samples": 2279,
+      "elapsed_sec": 47.06
+    },
+    {
+      "fold": 3,
+      "terminal_val_samples": 2324,
+      "elapsed_sec": 45.95
+    },
+    {
+      "fold": 4,
+      "terminal_val_samples": 2335,
+      "elapsed_sec": 44.27
+    },
+    {
+      "fold": 5,
+      "terminal_val_samples": 2381,
+      "elapsed_sec": 47.18
+    }
+  ],
+  "fixed_slm26_020_policy": {
+    "macro_f1": 0.9525616352371168,
+    "per_class_f1": {
+      "apply_patch": 0.9392695937628232,
+      "ask_user": 0.9247837532907108,
+      "edit_file": 0.9749552772808586,
+      "glob_pattern": 0.9475705780679854,
+      "grep_search": 0.9525792038992689,
+      "lint_or_typecheck": 0.9092088197146563,
+      "list_directory": 0.9524465885596141,
+      "plan_task": 0.9411979547114683,
+      "read_file": 0.9504247768577266,
+      "respond_only": 0.999130518790455,
+      "run_bash": 0.9588416145988297,
+      "run_tests": 0.947013382656947,
+      "web_search": 0.9401294498381877,
+      "write_file": 0.9983113812901047
+    },
+    "terminal_macro_f1": 0.5476353096613988
+  },
+  "nested_tuned_policy": {
+    "macro_f1": 0.9511567331943384,
+    "per_class_f1": {
+      "apply_patch": 0.9407090464547677,
+      "ask_user": 0.9231944975162399,
+      "edit_file": 0.9765561843168957,
+      "glob_pattern": 0.9443026004728132,
+      "grep_search": 0.9537088678192973,
+      "lint_or_typecheck": 0.9137366237169687,
+      "list_directory": 0.9550316273720529,
+      "plan_task": 0.9492592592592592,
+      "read_file": 0.9528716307825804,
+      "respond_only": 0.996997578692494,
+      "run_bash": 0.9577659364515493,
+      "run_tests": 0.9453599306157849,
+      "web_search": 0.9104079298513152,
+      "write_file": 0.9962925513987192
+    },
+    "terminal_macro_f1": 0.5561971429273699,
+    "folds": [
+      {
+        "fold": 1,
+        "terminal_macro_f1": 0.5642260476722911,
+        "policy": {
+          "terminal_macro_f1": 0.5589367561187434,
+          "weights": {
+            "all_current": 0.19698844398233656,
+            "all_rich": 0.5981569374047714,
+            "terminal_current": 0.20473986283112022,
+            "terminal_rich": 0.00011475578177186332
+          },
+          "multipliers": {
+            "apply_patch": 1.0,
+            "ask_user": 1.0,
+            "edit_file": 1.0,
+            "glob_pattern": 1.0,
+            "grep_search": 1.0,
+            "lint_or_typecheck": 1.0,
+            "list_directory": 1.0,
+            "plan_task": 1.0,
+            "read_file": 1.0,
+            "respond_only": 1.0,
+            "run_bash": 1.0,
+            "run_tests": 1.0,
+            "web_search": 1.0,
+            "write_file": 1.0
+          }
+        }
+      },
+      {
+        "fold": 2,
+        "terminal_macro_f1": 0.5579539775642551,
+        "policy": {
+          "terminal_macro_f1": 0.5606825006520254,
+          "weights": {
+            "all_current": 0.1569031923523737,
+            "all_rich": 0.45640605089899033,
+            "terminal_current": 0.258492900159292,
+            "terminal_rich": 0.12819785658934382
+          },
+          "multipliers": {
+            "apply_patch": 1.0,
+            "ask_user": 1.0,
+            "edit_file": 1.0,
+            "glob_pattern": 1.0,
+            "grep_search": 1.0,
+            "lint_or_typecheck": 1.0,
+            "list_directory": 1.0,
+            "plan_task": 1.0,
+            "read_file": 1.0,
+            "respond_only": 1.0,
+            "run_bash": 1.0,
+            "run_tests": 1.0,
+            "web_search": 1.0,
+            "write_file": 1.0
+          }
+        }
+      },
+      {
+        "fold": 3,
+        "terminal_macro_f1": 0.5445325901438166,
+        "policy": {
+          "terminal_macro_f1": 0.5617591272574485,
+          "weights": {
+            "all_current": 0.3833400512619176,
+            "all_rich": 0.5437666006205807,
+            "terminal_current": 0.0041744797622373314,
+            "terminal_rich": 0.06871886835526435
+          },
+          "multipliers": {
+            "apply_patch": 0.8725601453166305,
+            "ask_user": 0.9901175903303504,
+            "edit_file": 0.8734253483730834,
+            "glob_pattern": 0.9375313006711985,
+            "grep_search": 1.554665881250905,
+            "lint_or_typecheck": 0.7747820416664725,
+            "list_directory": 1.2642593522864503,
+            "plan_task": 0.7817456518950671,
+            "read_file": 1.418878569473457,
+            "respond_only": 0.9495917528064568,
+            "run_bash": 1.2351723590068666,
+            "run_tests": 0.900102080472516,
+            "web_search": 0.9017489846384497,
+            "write_file": 0.5454189418120984
+          }
+        }
+      },
+      {
+        "fold": 4,
+        "terminal_macro_f1": 0.5454747254841487,
+        "policy": {
+          "terminal_macro_f1": 0.5652564805927507,
+          "weights": {
+            "all_current": 0.15410805556318685,
+            "all_rich": 0.5078841963459169,
+            "terminal_current": 0.2607545143987377,
+            "terminal_rich": 0.07725323369215858
+          },
+          "multipliers": {
+            "apply_patch": 1.0,
+            "ask_user": 1.0,
+            "edit_file": 1.0,
+            "glob_pattern": 1.0,
+            "grep_search": 1.0,
+            "lint_or_typecheck": 1.0,
+            "list_directory": 1.0,
+            "plan_task": 1.0,
+            "read_file": 1.0,
+            "respond_only": 1.0,
+            "run_bash": 1.0,
+            "run_tests": 1.0,
+            "web_search": 1.0,
+            "write_file": 1.0
+          }
+        }
+      },
+      {
+        "fold": 5,
+        "terminal_macro_f1": 0.5592412974130018,
+        "policy": {
+          "terminal_macro_f1": 0.563595629014402,
+          "weights": {
+            "all_current": 0.2894749292037611,
+            "all_rich": 0.5944676163586115,
+            "terminal_current": 0.029462382344761003,
+            "terminal_rich": 0.08659507209286654
+          },
+          "multipliers": {
+            "apply_patch": 0.9358481124926231,
+            "ask_user": 1.0062652348326724,
+            "edit_file": 1.0688478633351826,
+            "glob_pattern": 0.8848065984359319,
+            "grep_search": 1.2483079194601014,
+            "lint_or_typecheck": 0.7280721493016993,
+            "list_directory": 0.9569621805659213,
+            "plan_task": 0.8966276474742141,
+            "read_file": 1.2437937234937333,
+            "respond_only": 0.889831055124686,
+            "run_bash": 0.9994183554631378,
+            "run_tests": 0.9779679510113433,
+            "web_search": 0.9980053766259036,
+            "write_file": 1.165245832382849
+          }
+        }
+      }
+    ]
+  },
+  "final_oof_tuned_policy": {
+    "policy": {
+      "terminal_macro_f1": 0.5662354075902147,
+      "weights": {
+        "all_current": 0.22447689062118903,
+        "all_rich": 0.5307739333187913,
+        "terminal_current": 0.07545441051006385,
+        "terminal_rich": 0.1692947655499559
+      },
+      "multipliers": {
+        "apply_patch": 0.7756354057650557,
+        "ask_user": 0.7961783462622732,
+        "edit_file": 0.9662064388066914,
+        "glob_pattern": 0.9324684714652994,
+        "grep_search": 1.3491576327991899,
+        "lint_or_typecheck": 0.8424579734109069,
+        "list_directory": 1.1644577675656798,
+        "plan_task": 1.0560980965439568,
+        "read_file": 1.266354812163065,
+        "respond_only": 1.3217683082869058,
+        "run_bash": 0.9785074388289644,
+        "run_tests": 0.8374127622425331,
+        "web_search": 0.8470970017064448,
+        "write_file": 0.8661995441530344
+      }
+    },
+    "macro_f1": 0.9524250973416384,
+    "per_class_f1": {
+      "apply_patch": 0.9484493309822633,
+      "ask_user": 0.9165692007797271,
+      "edit_file": 0.9774510243421347,
+      "glob_pattern": 0.9477995808725471,
+      "grep_search": 0.9496446090699769,
+      "lint_or_typecheck": 0.9167389418907199,
+      "list_directory": 0.9558620689655173,
+      "plan_task": 0.9430656934306569,
+      "read_file": 0.9514542112660829,
+      "respond_only": 0.9979692486219901,
+      "run_bash": 0.961051799130091,
+      "run_tests": 0.9512141763290308,
+      "web_search": 0.9190439475713185,
+      "write_file": 0.9976375295308809
+    },
+    "terminal_macro_f1": 0.5662354075902147
+  },
+  "future_rule_coverage": 0.8332285714285714,
+  "elapsed_sec": 664.01
+}

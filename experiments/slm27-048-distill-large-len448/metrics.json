@@ -1,0 +1,66 @@
+{
+  "experiment_id": "slm27-048",
+  "description": "KLUE-large student distilled from deploy_5 OOF blend (folds 2-5 train, fold-1 eval).",
+  "blend_oof_macro": {
+    "fold1": 0.7489253848422791,
+    "fold2": 0.7490953947230964,
+    "fold3": 0.7471723622359633,
+    "fold4": 0.7483310312030432,
+    "fold5": 0.7464463693067428
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 0.3433260922483787,
+      "macro_f1": 0.7223509161856035,
+      "elapsed_sec": 484.9
+    },
+    {
+      "epoch": 2,
+      "loss": 0.16940480856912812,
+      "macro_f1": 0.739211278460945,
+      "elapsed_sec": 973.3
+    },
+    {
+      "epoch": 3,
+      "loss": 0.15490581266320252,
+      "macro_f1": 0.7461066195343539,
+      "elapsed_sec": 1473.9
+    },
+    {
+      "epoch": 4,
+      "loss": 0.1459227823321137,
+      "macro_f1": 0.7473460353553364,
+      "elapsed_sec": 1972.5
+    },
+    {
+      "epoch": 5,
+      "loss": 0.13827882094696586,
+      "macro_f1": 0.7567737582483153,
+      "elapsed_sec": 2492.3
+    },
+    {
+      "epoch": 6,
+      "loss": 0.13129832219865553,
+      "macro_f1": 0.7585195163368619,
+      "elapsed_sec": 3002.6
+    },
+    {
+      "epoch": 7,
+      "loss": 0.12426249552661778,
+      "macro_f1": 0.7572511077100635,
+      "elapsed_sec": 3513.7
+    },
+    {
+      "epoch": 8,
+      "loss": 0.11865018272090898,
+      "macro_f1": 0.7558995730892917,
+      "elapsed_sec": 4023.8
+    }
+  ],
+  "best": {
+    "macro_f1": 0.7585195163368619,
+    "epoch": 6
+  },
+  "elapsed_sec": 4023.82
+}

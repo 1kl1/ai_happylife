@@ -1,0 +1,21 @@
+{
+  "experiment_id": "slm27-031",
+  "description": "Per-member temperature scaling before blending (search fold-1, frozen fold-2).",
+  "baseline": {
+    "fold1": 0.7489253848422791,
+    "fold2": 0.7490953947230964
+  },
+  "temperature": {
+    "fold1": 0.7489253848422791,
+    "fold2": 0.7490953947230964,
+    "temps": {
+      "klue_v4": 1.0,
+      "deberta_v4": 1.0,
+      "xgb_gpu": 1.0,
+      "ridge_lean_v2": 1.0,
+      "linear_svc_full_v2": 1.0
+    }
+  },
+  "verdict": "reject",
+  "elapsed_sec": 7.21
+}

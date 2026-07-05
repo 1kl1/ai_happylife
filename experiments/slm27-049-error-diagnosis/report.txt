@@ -1,0 +1,23 @@
+tuned macro=0.7637
+
+                   precision    recall  f1-score   support
+
+      apply_patch      0.962     0.953     0.958       965
+         ask_user      0.632     0.667     0.649       540
+        edit_file      0.977     0.985     0.981      2234
+     glob_pattern      0.731     0.622     0.672      1057
+      grep_search      0.664     0.613     0.637      1982
+lint_or_typecheck      0.712     0.684     0.698       456
+   list_directory      0.426     0.581     0.491       866
+        plan_task      0.667     0.642     0.654       536
+        read_file      0.572     0.566     0.569      1851
+     respond_only      1.000     1.000     1.000      1035
+         run_bash      0.840     0.818     0.829      1014
+        run_tests      0.786     0.836     0.810       913
+       web_search      0.770     0.722     0.745       255
+       write_file      1.000     1.000     1.000       296
+
+         accuracy                          0.762     14000
+        macro avg      0.767     0.763     0.764     14000
+     weighted avg      0.768     0.762     0.763     14000
+

@@ -1,0 +1,43 @@
+{
+  "experiment_id": "slm27-029",
+  "description": "Qwen2.5-0.5B-Instruct as sequence classifier with rich_v4 (multilingual generative sLLM track, prompt-first).",
+  "model_path": "C:\\Users\\mamy0\\Desktop\\ai_happylife\\hf_models\\Qwen__Qwen2.5-0.5B-Instruct",
+  "model_local_size_mb": 950.6,
+  "text_mode": "rich_v4",
+  "train_samples": 56000,
+  "val_samples": 14000,
+  "epochs_configured": 4,
+  "batch_size": 48,
+  "grad_accum_steps": 1,
+  "learning_rate": 2e-05,
+  "loss": "focal",
+  "use_lora": false,
+  "time_limited": true,
+  "best_macro_f1": 0.6744241707202665,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.7764338832184331,
+      "macro_f1": 0.6744241707202665,
+      "per_class_f1": {
+        "apply_patch": 0.9127725856697819,
+        "ask_user": 0.5493197278911565,
+        "edit_file": 0.9568539325842697,
+        "glob_pattern": 0.6320907617504052,
+        "grep_search": 0.5630331753554503,
+        "lint_or_typecheck": 0.478134110787172,
+        "list_directory": 0.4587323301413589,
+        "plan_task": 0.4513064133016627,
+        "read_file": 0.5550619593172784,
+        "respond_only": 0.9980694980694981,
+        "run_bash": 0.7257072570725708,
+        "run_tests": 0.5942647956070775,
+        "web_search": 0.5977337110481586,
+        "write_file": 0.9688581314878892
+      },
+      "elapsed_sec": 1796.81,
+      "global_step": 1134
+    }
+  ],
+  "elapsed_sec": 1796.82
+}

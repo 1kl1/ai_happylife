@@ -1,0 +1,24 @@
+{
+  "experiment_id": "slm26-017",
+  "description": "Transductive future-history rule: step t+1 history reveals step t assistant action; fallback uses train-fold step-index priors.",
+  "val_samples": 14000,
+  "future_rule_coverage": 0.8317857142857142,
+  "future_rule_covered_accuracy": 1.0,
+  "macro_f1": 0.8645779907608658,
+  "per_class_f1": {
+    "apply_patch": 0.8956476140534871,
+    "ask_user": 0.8702928870292888,
+    "edit_file": 0.7778179190751445,
+    "glob_pattern": 0.9429133858267716,
+    "grep_search": 0.871526953217763,
+    "lint_or_typecheck": 0.9051620648259304,
+    "list_directory": 0.9144773616545556,
+    "plan_task": 0.9612403100775194,
+    "read_file": 0.9332971800433839,
+    "respond_only": 0.23386484434320426,
+    "run_bash": 0.94375,
+    "run_tests": 0.9396051103368177,
+    "web_search": 0.9549180327868853,
+    "write_file": 0.9595782073813708
+  }
+}

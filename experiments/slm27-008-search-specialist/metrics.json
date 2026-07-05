@@ -1,0 +1,80 @@
+{
+  "experiment_id": "slm27-008",
+  "description": "Future-history-free specialist classifiers for the weak search family classes.",
+  "search_train_samples": 24044,
+  "search_val_samples": 6011,
+  "actions": [
+    "glob_pattern",
+    "grep_search",
+    "list_directory",
+    "read_file",
+    "web_search"
+  ],
+  "models": {
+    "cur_svc_c05": {
+      "macro_f1": 0.39063124447099695,
+      "per_class_f1": {
+        "glob_pattern": 0.18197879858657243,
+        "grep_search": 0.3183868400106129,
+        "list_directory": 0.1670964414646725,
+        "read_file": 0.33728144388042863,
+        "web_search": 0.9484126984126984
+      }
+    },
+    "cur_svc_c12": {
+      "macro_f1": 0.3859136467406247,
+      "per_class_f1": {
+        "glob_pattern": 0.18253620008775778,
+        "grep_search": 0.3138918345705196,
+        "list_directory": 0.16931759876859928,
+        "read_file": 0.32406356413166854,
+        "web_search": 0.9397590361445783
+      }
+    },
+    "last_svc_c08": {
+      "macro_f1": 0.41886016570244494,
+      "per_class_f1": {
+        "glob_pattern": 0.20200181983621474,
+        "grep_search": 0.3481423746427644,
+        "list_directory": 0.279839518555667,
+        "read_file": 0.3315107913669065,
+        "web_search": 0.932806324110672
+      }
+    },
+    "rich_svc_c08": {
+      "macro_f1": 0.5395494620164774,
+      "per_class_f1": {
+        "glob_pattern": 0.4489795918367347,
+        "grep_search": 0.49961250322913975,
+        "list_directory": 0.39551478083588176,
+        "read_file": 0.4356716841806305,
+        "web_search": 0.91796875
+      }
+    },
+    "cur_sgd": {
+      "macro_f1": 0.39044673702964194,
+      "per_class_f1": {
+        "glob_pattern": 0.17712505562972852,
+        "grep_search": 0.31745196104237955,
+        "list_directory": 0.16435432230522945,
+        "read_file": 0.3411111111111111,
+        "web_search": 0.952191235059761
+      }
+    },
+    "cur_logreg": {
+      "macro_f1": 0.38854512732339314,
+      "per_class_f1": {
+        "glob_pattern": 0.19415878239407652,
+        "grep_search": 0.2998601398601399,
+        "list_directory": 0.18896164639850327,
+        "read_file": 0.32432432432432434,
+        "web_search": 0.9354207436399217
+      }
+    }
+  },
+  "best": {
+    "name": "rich_svc_c08",
+    "macro_f1": 0.5395494620164774
+  },
+  "elapsed_sec": 103.51
+}

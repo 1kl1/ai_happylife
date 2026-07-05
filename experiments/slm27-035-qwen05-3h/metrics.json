@@ -1,0 +1,43 @@
+{
+  "experiment_id": "slm27-035",
+  "description": "Qwen2.5-0.5B seq-cls rich_v4, 3-hour budget: bigger batch, 6 epochs.",
+  "model_path": "C:\\Users\\mamy0\\Desktop\\ai_happylife\\hf_models\\Qwen__Qwen2.5-0.5B-Instruct",
+  "model_local_size_mb": 950.6,
+  "text_mode": "rich_v4",
+  "train_samples": 56000,
+  "val_samples": 14000,
+  "epochs_configured": 6,
+  "batch_size": 64,
+  "grad_accum_steps": 1,
+  "learning_rate": 2.5e-05,
+  "loss": "focal",
+  "use_lora": false,
+  "time_limited": true,
+  "best_macro_f1": 0.5631651333469951,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.733277636133271,
+      "macro_f1": 0.5631651333469951,
+      "per_class_f1": {
+        "apply_patch": 0.7335276967930029,
+        "ask_user": 0.5558232931726907,
+        "edit_file": 0.8797427652733119,
+        "glob_pattern": 0.4378003203416978,
+        "grep_search": 0.46789749242215484,
+        "lint_or_typecheck": 0.05063291139240506,
+        "list_directory": 0.38172645739910316,
+        "plan_task": 0.5165562913907285,
+        "read_file": 0.2,
+        "respond_only": 0.9985486211901307,
+        "run_bash": 0.7254079254079254,
+        "run_tests": 0.6311150286469811,
+        "web_search": 0.3967611336032389,
+        "write_file": 0.9087719298245615
+      },
+      "elapsed_sec": 18117.48,
+      "global_step": 273
+    }
+  ],
+  "elapsed_sec": 18117.49
+}

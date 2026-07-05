@@ -1,0 +1,81 @@
+{
+  "experiment_id": "slm27-010",
+  "description": "GPU XGBoost on rich features plus linear trio, cached probs, blend and family-mask evaluation.",
+  "feature_shape_full": [
+    70000,
+    115227
+  ],
+  "models": {
+    "xgb_gpu": {
+      "macro_f1": 0.6450695203442861,
+      "tuned_macro_f1": 0.6549072177057245
+    },
+    "sgd_log_full": {
+      "macro_f1": 0.6083043000142918,
+      "tuned_macro_f1": 0.6394903506337207
+    },
+    "linear_svc_full": {
+      "macro_f1": 0.6273483617122029,
+      "tuned_macro_f1": 0.6347181174004474
+    },
+    "ridge_lean": {
+      "macro_f1": 0.5329296769843942,
+      "tuned_macro_f1": 0.5635260054124606
+    }
+  },
+  "best_blend": {
+    "macro_f1": 0.6697709127813118,
+    "model_weights": {
+      "xgb_gpu": 0.2645043730735779,
+      "sgd_log_full": 0.0444616936147213,
+      "linear_svc_full": 0.4496816098690033,
+      "ridge_lean": 0.24135230481624603
+    },
+    "tuned_macro_f1": 0.6771473850842004,
+    "multipliers": {
+      "apply_patch": 0.7621529738071242,
+      "ask_user": 1.1086748014830983,
+      "edit_file": 0.8894565508317518,
+      "glob_pattern": 0.9089093814134287,
+      "grep_search": 1.0676146927962993,
+      "lint_or_typecheck": 1.0672903984553865,
+      "list_directory": 1.0847609552536503,
+      "plan_task": 1.0370283393367354,
+      "read_file": 1.0445181780090225,
+      "respond_only": 1.2857685976382667,
+      "run_bash": 0.8719061082809305,
+      "run_tests": 0.729044711066313,
+      "web_search": 1.0314989848035172,
+      "write_file": 1.1113753268244726
+    }
+  },
+  "mask_results": {
+    "margin_0.0": 0.6774022831393569,
+    "margin_0.08": 0.6800558952299353,
+    "margin_0.12": 0.6823574106048804,
+    "margin_0.16": 0.6823809808989049,
+    "margin_0.2": 0.6847307867636283,
+    "margin_0.26": 0.6851807766177244
+  },
+  "best": {
+    "macro_f1": 0.6870389934085112,
+    "mode": "margin_0.26_retuned"
+  },
+  "best_per_class_f1": {
+    "apply_patch": 0.9202207727044657,
+    "ask_user": 0.5558633425669437,
+    "edit_file": 0.9573333333333334,
+    "glob_pattern": 0.523060227889311,
+    "grep_search": 0.5198998051767325,
+    "lint_or_typecheck": 0.6042841037204059,
+    "list_directory": 0.4542528735632184,
+    "plan_task": 0.5928636779505947,
+    "read_file": 0.4960835509138381,
+    "respond_only": 1.0,
+    "run_bash": 0.7899749373433584,
+    "run_tests": 0.7482921702574882,
+    "web_search": 0.4681818181818182,
+    "write_file": 0.9882352941176471
+  },
+  "elapsed_sec": 1228.41
+}

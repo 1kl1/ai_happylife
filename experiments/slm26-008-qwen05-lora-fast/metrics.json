@@ -1,0 +1,43 @@
+{
+  "experiment_id": "slm26-008",
+  "description": "Fast GPU LoRA probe for Qwen2.5-0.5B-Instruct sequence classification.",
+  "model_path": "C:\\Users\\mamy0\\Desktop\\ai_happylife\\hf_models\\Qwen__Qwen2.5-0.5B-Instruct",
+  "model_local_size_mb": 950.6,
+  "text_mode": "instruction_v1",
+  "train_samples": 6000,
+  "val_samples": 2000,
+  "epochs_configured": 1,
+  "batch_size": 32,
+  "grad_accum_steps": 1,
+  "learning_rate": 0.0005,
+  "loss": "weighted_ce",
+  "use_lora": true,
+  "time_limited": false,
+  "best_macro_f1": 0.1365771896561955,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 3.2042262503441346,
+      "macro_f1": 0.1365771896561955,
+      "per_class_f1": {
+        "apply_patch": 0.2542372881355932,
+        "ask_user": 0.023809523809523808,
+        "edit_file": 0.3254237288135593,
+        "glob_pattern": 0.2276923076923077,
+        "grep_search": 0.0641399416909621,
+        "lint_or_typecheck": 0.11224489795918367,
+        "list_directory": 0.3,
+        "plan_task": 0.11612903225806452,
+        "read_file": 0.1457286432160804,
+        "respond_only": 0.09401709401709402,
+        "run_bash": 0.031746031746031744,
+        "run_tests": 0.17435897435897435,
+        "web_search": 0.0,
+        "write_file": 0.0425531914893617
+      },
+      "elapsed_sec": 294.78,
+      "global_step": 188
+    }
+  ],
+  "elapsed_sec": 294.81
+}

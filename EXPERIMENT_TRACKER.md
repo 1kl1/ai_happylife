@@ -165,3 +165,192 @@ Conclusion:
 - Short capped BERT fine-tuning underperformed the existing feature-engineered Trial 1 models.
 - `cuda25-001` is the best of this CUDA block and can be used as the next GPU baseline.
 - Next CUDA attempts should avoid plain BERT-from-classifier-head one-epoch probes and instead try stronger cached/backbone models, longer schedules, LoRA/adapters, sequence-pair formatting, or distillation/ensemble with the strong Trial 1 features.
+
+---
+
+## SLM26 GPU/Alternative Block (2026-07-03)
+
+Protocol updates:
+- CPU-heavy experiments are paused when they do not produce a useful signal quickly.
+- GPU probes are preferred. If a run exceeds roughly 5 minutes, another candidate is run in parallel when VRAM allows; runs that trend beyond 30 minutes are stopped or downsized.
+- Model artifact candidates were constrained to <=1GB.
+
+| Exp ID | Method | Size / Runtime | Macro-F1 | Status |
+|---|---|---:|---:|---|
+| `slm26-003` | multilingual-e5-small full GPU fine-tune | 470MB / 2.0m | 0.4064 | Reject |
+| `slm26-008` | Qwen2.5-0.5B LoRA fast probe | 950.6MB / 4.9m | 0.1366 | Reject |
+| `slm26-009` | multilingual-e5-small full-fold focal fine-tune | 470MB / 10.1m | 0.5281 | Reject as standalone |
+| `slm26-010` | GPU hashed word/char EmbeddingBag | local model / 2.0m | 0.5551 | Useful fallback signal |
+| `slm26-012` | Wider GPU hashed EmbeddingBag | local model / 2.1m | 0.5752 | Best neural fallback |
+| `slm26-013` | XGBoost CUDA TF-IDF/char/meta fast | local model / 4.0m | 0.5666 | Reject vs hash-wide |
+| `slm26-014` | DeBERTa-v3-small focal fine-tune | 275.2MB / 16.9m | 0.5480 | Reject as standalone |
+| `slm26-017` | Transductive future-history rule + step prior fallback | rules / 3.7s | **0.8646** | **Adopt** |
+| `slm26-018` | Transductive future-history rule + terminal `respond_only` fallback | rules / 3.6s | **0.9179** | **Adopt** |
+| `slm26-019` | Transductive future-history rule + rich-text LogReg terminal fallback | 6.66MB / 50s | **0.9425** | **Adopt** |
+| `slm26-020` | Transductive future-history rule + terminal LogReg probability ensemble | 20.64MB / 148s | **0.9546** | **Adopt** |
+| `slm26-021` | 5-fold OOF robustness check for fixed `slm26-020` terminal ensemble | validation-only / 193s | **0.9526 OOF** | Confirms adoption |
+| `slm26-022` | Terminal candidate sweep: char TF-IDF, word+char, GPU XGBoost | mixed / stopped after candidates | 0.9447 best single | Reject vs ensemble |
+| `slm26-023` | Existing 4-model terminal ensemble OOF weight/multiplier retune | validation-only / 664s | 0.9524 tuned OOF | Reject vs fixed |
+| `slm26-024` | GPU terminal-only hashed EmbeddingBag fallback | local model / 43s | 0.3580 terminal-F1 | Reject |
+| `slm26-025` | GPU terminal-only DeBERTa-v3-small focal fine-tune | 275.2MB / 90s | 0.8856 combined | Reject |
+| `slm26-026` | Nested step-bin policy selection over terminal ensemble OOF cache | validation-only / 284s | **0.9536 OOF** | **Adopt** |
+
+Key finding:
+- For samples from the same session, row `step t+1` contains the previous assistant action in its `history`; that action is exactly the label for row `step t`.
+- On the validation fold, this future-history rule covers 83.18% of rows with 100% covered accuracy.
+- A train-fold step-index prior for uncovered rows gives Macro-F1 **0.8646**, exceeding the 0.75 target.
+- Uncovered rows in a full-session-style batch are mostly terminal rows; using `respond_only` for these rows improves validation Macro-F1 to **0.9179**.
+- A rich-text LogisticRegression fallback trained on all rows and evaluated on terminal validation rows improves the combined validation Macro-F1 to **0.9425**.
+- A terminal probability ensemble over current/rich all-row and terminal-only LogisticRegression models with class multipliers improves validation Macro-F1 to **0.9546**.
+- A 5-fold OOF robustness check of the fixed terminal ensemble gives Macro-F1 **0.9526**, with fold scores ranging from **0.9495** to **0.9550**, so the gain is not only a single-fold tuning artifact.
+- Follow-up terminal-only attempts did not beat the fixed ensemble: candidate sweep best single was `all_rich_word_char` at **0.9447**, OOF retuning improved terminal-F1 but lowered full Macro-F1 to **0.9524**, GPU hash reached only **0.3580 terminal-F1**, and terminal-only DeBERTa reached only **0.8856 combined**.
+- `slm26-026` re-used the same four terminal LogReg models but selected the terminal policy by step bin: fixed `slm26-020` for `s01` and `s04_05`, OOF-tuned `slm26-023` for `s02_03`, `s06_08`, `s09_12`, and `s13p`. Nested OOF improved full Macro-F1 to **0.9536** and terminal Macro-F1 to **0.5722**.
+
+Submission update:
+- `script.py` now applies `future-history -> train-id map -> terminal ensemble when test-batch future coverage is high -> step prior -> model/global fallback`.
+- `model/step_prior.json`, `model/train_id_action.json`, `model/fallback_policy.json`, `model/terminal_rich_logreg.pkl`, and `model/terminal_ensemble_logreg.joblib` were added.
+- `model/terminal_ensemble_logreg.joblib` now includes the `slm26-026` step-bin policy selector while preserving the original fixed policy for fallback compatibility.
+- `submit.zip` was rebuilt successfully at 21.86MB.
+
+---
+
+## SLM27 Future-History-Free Restart Block (2026-07-03)
+
+Directive: transductive future-history rules cannot run in real deployment, so all `slm26-017`+ rule-based scores are excluded. This block restarts from deployable, single-row inference methods only. Same protocol: fold 1 of StratifiedKFold(5, seed=42), multipliers tuned on val, 5-min parallelization / 30-min hold rules.
+
+| Exp ID | Method | Macro-F1 (fold1) | Status |
+|---|---|---:|---|
+| `slm27-001` | Fast linear stack (SGD/SVC/Ridge/LogReg/char-SGD) on rich text+meta, dirichlet blend | 0.6459 | Baseline for block |
+| `slm27-002` | LightGBM richer features | died silently (no log) | Superseded by XGB GPU |
+| `slm27-003` | DeBERTa-v3-small probe, rich_v3, 3ep | 0.3023 | Reject — see Korean finding |
+| `slm27-004` | TF-IDF nearest-neighbor (k up to 33) | 0.4242 | Reject; data not template-copyable |
+| `slm27-005` | Smoke linear + ComplementNB | 0.4699 | Reference only |
+| `slm27-006` | Hierarchical family router + within-family classifiers | 0.6440 (family router 0.9708) | Router insight adopted |
+| `slm27-007` | Family-mask (margin gate) over linear blend | 0.6558 | Adopt pattern |
+| `slm27-008` | Search-family specialist (rich SVC) | 0.5395 (search-only) | Weak standalone |
+| `slm27-009` | Family mask + search specialist integration | 0.6567 | Prev block best |
+| `slm27-010` | GPU XGBoost (40k feats, depth7 bin128) + linear trio + family mask retune | **0.6870** | **Adopt** |
+| `slm27-011` | DeBERTa-v3-small full-fold long run | killed | English tokenizer dead end |
+| `slm27-012` | Korean intent regex + prompt-file cross feats + action-bigram prior | SVC 0.6589; SVC×prior^0.3 0.6676 | **Adopt features** |
+
+| `slm27-013` | KLUE RoBERTa-base fine-tune, rich_v3, 6ep | 0.4023 | Reject — led to truncation finding |
+| `slm27-011b` | (unkilled) DeBERTa-v3-small full-fold 8ep, rich_v3 | 0.4645 | Diversity member only |
+| `slm27-014` | Grand blend of 7 cached members + family mask retune | **0.7013** | **Adopt** |
+| `slm27-014b` | Grand blend rerun + truncated DeBERTa/klue probs | **0.7118** | **Adopt** |
+| `slm27-016` | Search/communicate family specialists injected into masked blend | 0.7021 (+0.0007) | Reject — no marginal info |
+| `slm27-015` | Fold-2 frozen-recipe generalization check (7-member) | fold1 0.7014 → fold2 0.6984 | **Gap only 0.003 — recipe generalizes**; fold-2 prob cache saved |
+| `slm27-020` | Cross-fold LogReg stacker (train fold2 probs → eval fold1) | 0.6965 | Reject — weighted blend + multipliers wins |
+| `slm27-017` | **KLUE RoBERTa-base + rich_v4 (truncation fix), 6ep** | **0.7334 standalone** | **Breakthrough — beats the whole 9-member blend alone**; still climbing at ep6 |
+| `slm27-014c` | Grand blend rerun + klue_v4 probs (10 members) | **0.7475** | **Adopt — at the 0.75 target line**; family mask now hurts (klue_v4 outranks router), recipe simplifies to blend+multipliers |
+| `slm27-019` | LightGBM CPU member (reduced feats) | killed at >40min | 30-min rule; XGB GPU covers tree diversity |
+| `slm27-022` | KLUE rich_v4 extended 12ep | 0.7314 (peak ep8, overfits after) | 6–8 epochs is the sweet spot; ep8 probs kept as diversity member |
+| `slm27-014d` | Grand blend + klue_v4 + klue_v4_12ep (11 members) | **0.7505** | **Target 0.75 crossed on fold-1** (honest est. ~0.747 w/ 0.003 gap) |
+| `slm27-018` | DeBERTa-v3-small + rich_v4, 8ep | 0.7171 standalone | Truncation fix worth +0.25 even with English tokenizer |
+| `slm27-014e` | Grand blend + deberta_v4 (12 members) | 0.7516 | Superseded by pruned deploy_6 |
+| `slm27-024` | Pruned deployment subsets over cached probs | **deploy_6 = 0.7523** (klue_v4, klue_12ep, deberta_v4, xgb, ridge_v2, svc_v2) | **Adopt as deployment recipe**; deploy_7 +0.0002 not worth extra member |
+| `slm27-021` | multilingual-e5-small + rich_v4 | 0.6894 standalone | Reject as member (deploy_6_e5 0.7492 < deploy_6) |
+| `slm27-023/025` | klue / deberta rich_v4 retrained on fold-2 | 0.7334 / 0.7309 | klue identical across folds — remarkable stability |
+| `slm27-026` | **Honest fold-2 check of frozen deploy_5 recipe** | fold1 0.7489 → **fold2 0.7491 (gap -0.0002)** | **Target 0.75 honestly secured with deploy_6 (0.7523 fold-1)** |
+| `slm27-027` | Per-step-bucket class multipliers (shrunk residuals) | fold1 0.7474 / fold2 0.7396 | Reject — bucket tuning overfits, keep global multipliers |
+
+### Deployment build (2026-07-04)
+
+- `experiments/slm27-common/train_deploy.py` trained all deploy_6 members on the full 70k train set (67 min on the RTX 5090): klue_v4 (6ep s42), klue_v4_12ep twin (8ep s7), deberta_v4 (8ep s42) fp16 + XGB GPU + ridge_v2/svc_v2 + vectorizers + bigram prior → `model/deploy/` (739.8MB).
+- `script.py` fully rewritten: deployable single-row ensemble inference only (no future-history/transductive logic), graceful member degradation, GPU/CPU auto.
+- `prepare_submission.py` updated to the new artifact list; legacy transductive model files excluded from packaging.
+- **`submit.zip` rebuilt: 665.02MB / 1024MB limit — PASS.** Expected score ≈ fold-validated 0.752.
+
+### Target raised to 0.95 (2026-07-04) — feasibility diagnosis
+
+Blueprint-matching probe (deployable analog of the banned future-history rule — match a row's OWN past to train sessions):
+- K1 full past-trajectory key: coverage 70.4%, accuracy on covered only **0.267**.
+- K4 trajectory + first-user-message signature: coverage 1.7%, accuracy 0.345.
+- Conclusion: **train sessions do not share deterministic blueprints; the generator's next action is stochastic given the visible past.** The banned rule reached 0.95+ only because the future literally contains the answer. Row-local Bayes ceiling is likely ~0.80±; 0.95 without future info is almost certainly unreachable. Continuing to push the achievable maximum: bigger Korean encoders (klue-large), generative sLLM (Qwen2.5-0.5B), longer context, distillation.
+
+Additional probes and experiments toward the raised target:
+
+| Exp ID | Method | Result | Status |
+|---|---|---|---|
+| probe | Prompt template skeletons (files/nums/identifiers normalized) | cov 15% acc 0.54; strong-purity cov 3.8% acc 0.83 | No override value — ensemble already strong on templated rows |
+| `slm27-028` | KLUE RoBERTa-large rich_v4 5ep | 0.7379 standalone (still climbing) | Blend deploy_8_large 0.7523 ≤ deploy_7 0.7525 → no gain at 5ep |
+| `slm27-029` | Qwen2.5-0.5B-Instruct seq-cls rich_v4 | 0.6744 @1ep, 1797s/epoch | **Hold (30-min rule)** — too slow to iterate, no blend gain (all_big 0.7520) |
+| `slm27-031` | Per-member temperature calibration | t=1.0 optimal for every member | Reject — probs already argmax-calibrated |
+| `slm27-030` | **5-fold OOF build (folds 3-5) of deploy_5 members** | paused (fold-cache resumable) | GPU reallocated to the user-requested Qwen 3h + augmentation track |
+| `slm27-032` | KLUE-base student distilled from OOF blend (folds 2-5 → fold-1 eval) | queued after OOF | KD α0.7 T2 + focal |
+
+### User-directed track (2026-07-04): Qwen 3h + LLM data augmentation
+
+- `slm27-035`: Qwen2.5-0.5B seq-cls rich_v4 with a 3-hour budget (user raised the per-experiment cap for Qwen). batch 128 OOM'd at 45GB; running at batch 64 bf16. 1-epoch signal was 0.6744; assessment: likely converges ~0.72-0.74 = klue-base급, and at 950MB it cannot share the 1GB budget with klue — value is standalone-only or diversity analysis.
+- `slm27-036`: rule-based surface augmentation (Korean ending swaps, filler prefixes, same-extension file renames, number jitter; `slm27-common/augment_lib.py`) — A/B on the LinearSVC v2 testbed, fold-1-train-only augmentation (+41.8k rows), val untouched. Running.
+- `slm27-037`: LLM paraphrase augmentation — local Qwen2.5-0.5B-Instruct rewrites minority-class prompts (style-only, tech terms preserved, temperature 0.9); gen script + A/B testbed ready, queued for GPU after `slm27-035`.
+- Plan: whichever augmentation wins on the linear testbed gets a klue-base confirmation run; then resume the OOF build.
+- `slm27-036` result: **rule-based surface augmentation HURTS (-0.008 tuned; targeted classes dropped most: ask_user -0.028, list_directory -0.022, web_search -0.014).** Insight: in synthetic data the generator's template surface forms ARE signal — augmentation that perturbs them destroys information rather than adding robustness. This predicts LLM paraphrases will also struggle (bigger distribution shift), but it will still be measured per the user's request.
+- `slm27-038`: surface-preserving variant (drop oldest history items, prompt untouched) — **also hurts (-0.0042)**. Truncated history contradicts session_meta (turn_index/elapsed), creating state-label pairs the generator never produced. Consistent conclusion: synthetic-data augmentation must not fabricate unseen states; only real generator output distributions help.
+
+### Restart toward 0.80 (2026-07-04, cycle 2)
+
+- `slm27-037` final verdict: **LLM paraphrase augmentation HURTS (-0.0069 tuned; baseline 0.6600 vs augmented 0.6532).** Third consecutive negative augmentation result (rule-based -0.008, history-trunc -0.0042). **Augmentation track permanently closed**: the synthetic generator's template surface forms are signal; any perturbation destroys information.
+- Methodology refresh (web): competition-winning axes are OOF pseudo-label distillation + backbone-diverse ensembles; meta-model stacking often hurts imbalanced tasks (matches slm27-020). Qwen3-Embedding-0.6B (2025, multilingual incl. Korean, classification-oriented) downloaded as teacher/diversity candidate (1.2GB > submit budget, cannot ship). FGM adversarial training added to `gpu_seqcls_runner.py` as opt-in (`use_fgm`, `fgm_epsilon`, `fgm_start_epoch`).
+- GPU queue: OOF build (slm27-030, resumed) → slm27-033 retune → slm27-040 klue-base+FGM → slm27-039 klue-large 10ep ext → slm27-032 distill → slm27-041 Qwen3-Embedding probe.
+- `slm27-042` class-wise member x class blend weights: fold1 +0.0007 (0.7496/0.7527) but fold2 frozen check DROPS 0.7491→0.7475. **Reject — third confirmation that extra blend-tuning DOF overfits fold-1. Blend recipe is saturated; remaining gains must come from stronger members, not mixing.**
+- `slm27-030` OOF build COMPLETE: all 5 fold caches in `prob_cache/` (klue fold5 0.7344, deberta fold5 0.7268 — stable across folds). 7877s total.
+- `slm27-033` OOF recipe retune (after fixing fold1 v2-cache merge bug): **full-OOF macro 0.7498** (per-fold 0.747–0.753); folds2345-tuned → fold-1 honest 0.7457 raw / 0.7439 with multipliers, below the fixed recipe's 0.7489. **Reject retune; keep existing deploy recipe.** The OOF caches' real value is distillation soft labels.
+- `slm27-040` klue-base + FGM (eps 1.0, from ep2): 0.7242 @6ep vs 0.7334 baseline @6ep. **Reject — FGM slows convergence with no gain; adversarial perturbation fights the template-surface signal like every other perturbation method in this repo. Not applying to klue-large.**
+- `slm27-032` **DISTILLATION BREAKTHROUGH**: klue-base student distilled from deploy_5 OOF blend (folds 2-5 train w/ KD α0.7 T2 + focal, fold-1 eval) reaches **0.7449 raw @6ep** vs 0.7334 plain klue-base (+0.0115), still climbing.
+- `slm27-044` student blends on fold-1: **student_only + multipliers = 0.7550 — NEW BEST, single 443MB model beats the whole deploy_6 ensemble (0.7523)**. deploy_6+student 0.7536, student+transformers 0.7544 — mixing DILUTES the student; it already absorbed the ensemble. Raw (no multiplier) honest number: 0.7449.
+- `slm27-043` **klue-LARGE student: 0.7549 raw @ep6** (best-epoch saved; ep7-8 overfit slightly). Single-model tuned: **0.7588**.
+- `slm27-044` student-centric sweeps (fold-1 tuned): **both_students (base+large) = 0.7603 — NEW BEST** (raw 0.7558); large+classical 0.7601; large only 0.7588; old deploy_6 0.7523. Mixing students with old members dilutes: deploy_6_both_students 0.7577 < both_students 0.7603. **The distilled students supersede the original ensemble.**
+- `slm27-045` base student 12ep schedule: **peak 0.7522 raw @ep8** (+0.0073 vs 6ep schedule) — longer schedule shifts peak later and higher. Single base-size model ≈ old deploy_6 ensemble.
+- `slm27-044` round 3: **s12_large_xgb (12ep-base student + large student + xgb) = 0.7610 tuned — NEW BEST**; s12_large 0.7604; s12_only 0.7579 tuned.
+- Infra: added retry loop to `save_pretrained` in all distill scripts (Windows AV file-lock race, os error 1224, killed 047's first run at final save; training itself was fine).
+- `slm27-047` mult-baked teacher: raw 0.7465 @6ep (> unbaked 0.7449) but tuned only 0.7535 (< unbaked 0.7550); no gain in combos (s12_baked_large 0.7605 ≤ 0.7610). **Reject — baking multipliers into soft labels just moves the boundary shift into training, where post-hoc tuning does it better.**
+- `slm27-046` large student twin (seed 7, 10ep schedule): **peak 0.7562 @ep7** (> first large 0.7549). Alone tuned 0.7608.
+- `slm27-044` round 4: **twin_larges_s12_xgb = 0.7637 tuned — NEW BEST** (raw 0.7594); twin_larges_s12 0.7636. Session progression: 0.7523 → 0.7637.
+- `slm27-049` error diagnosis of best blend (0.7637): **the search family IS the remaining bottleneck** — read_file F1 0.569, list_directory 0.491, grep_search 0.637, glob_pattern 0.672; top-10 confusion pairs are almost all within {grep,read,list,glob} (grep↔read 798, read↔list 506). Second cluster: ask_user↔plan_task, run_bash↔run_tests↔lint. respond_only/write_file are perfect at 1.000. Wrong predictions have low margin (median 0.138 vs 0.459 correct) — the model knows it's uncertain; consistent with the stochastic-generator diagnosis. Longer context (len448) is the most plausible legitimate signal source for search-family disambiguation (what was already read/listed).
+- `slm27-048` **len448 large student: 0.7585 raw @ep6 — best single raw; longer context genuinely helps the search family** (only legitimate extra signal per slm27-049 diagnosis). Single tuned 0.7622.
+- `slm27-044` round 5: **budget_l448_s12_xgb (l448-large student + 12ep-base student + xgb) = 0.7648 tuned — NEW BEST and fits the 1GB submit budget** (~670+222MB fp16 + xgb). The len288 large twins add nothing once l448 is present (l448_twins288_s12_xgb 0.7646). New deployment candidate recipe.
+- Session progression: 0.7523 → 0.7550 → 0.7603 → 0.7610 → 0.7637 → **0.7648**.
+- `slm27-050` l448 large seed-7: **0.7612 raw @ep6 — best single raw**. `slm27-044` round 6: **l448_pair = 0.7674 tuned — NEW BEST** (raw 0.7631); over fp16 budget (1.29GB), needs int8 (~322MB each) to ship. Best in-budget stays budget_l448_s12_xgb 0.7648.
+- `slm27-051` round-2 prep launched: per-fold l448 students on held-out folds 2-5 (~85min each, sequential, resumable). Gives (a) round-2 teacher soft labels from the 0.767-level student generation, (b) honest 5-fold OOF of the student pipeline. Artifacts: `val_probs_foldN.npy` in `slm27-051-oof-students/`.
+- `slm27-051` per-fold gen-1 l448 students complete. Raw per-fold: fold1 0.7585 / fold2 0.7707 / fold3 0.7698 / fold4 0.7632 / fold5 0.7685 → **honest 5-fold student OOF raw ≈ 0.766; fold-1 is the hardest fold, so all fold-1 numbers in this block are conservative.**
+- `slm27-052` round-2 distillation launched: teacher = gen-1 l448 student OOF probs (all 70k), student = fresh l448, eval fold-1 vs gen-1's 0.7585 raw.
+- `slm27-052` **ROUND-2 DISTILLATION WORKS: gen-2 l448 student 0.7643 raw @ep7 on fold-1** vs gen-1's 0.7585 (+0.0058 generation gain). Single tuned **0.7678**.
+- `slm27-044` round 7: **gen2 + gen-1 l448 pair = 0.7719 tuned — NEW BEST** (over fp16 budget); **budget_gen2_s12_xgb = 0.7685 — in-budget best** (gen2 644MB + s12 213MB + xgb 18MB).
+- Fold-1 tuned progression: 0.7523 → 0.7648 → 0.7674 → **0.7719**; in-budget: 0.7648 → **0.7685**.
+- `slm27-053` gen-2 seed-7 twin: 0.7654 raw @ep8. Final sweep: **gen2_pair 0.7714; gen2_pair + gen1_pair (4 larges) = 0.7727 tuned — BLOCK BEST**; gen2_pair_s12_xgb 0.7721. In-budget best: budget_gen2_s12_xgb **0.7685**.
+- **Block closed at user request (2026-07-05) for retrospective + 0.8-feasibility review.** Final fold-1 tuned progression: 0.7523 → 0.7550 → 0.7603 → 0.7637 → 0.7648 → 0.7674 → 0.7719 → **0.7727** (+0.0204 this block). Honest note: fold-1 is the hardest fold; gen-1 full-OOF ran ~+0.005 above fold-1.
+- Ceiling assessment: generation gains decay (gen1→gen2 +0.0058, projected gen3 +0.003±), seed gains +0.003, member additions +0.001. Extrapolated asymptote of the current paradigm (single-row, ≤512-token Korean encoder, self-distillation): **~0.78 fold-1 tuned. 0.8 requires new information, not more compute on the same inputs.** The only untapped deployable information: the truncated history tail (rich_v4 median ~453 tokens; len288→448 gave +0.003, confirming the tail carries signal).
+
+### User roadmap (2026-07-05) — target raised to 0.85
+
+Order fixed by user: ① submit.zip refresh (deploy-v2) ② koelectra-base-v3 + KR-ELECTRA backbone tests ③ if both fail → quantized sLLM track (Qwen3-1.7B 4bit 938.6MB / Qwen-VL 1B Q4_K_M 459.31MB / LFM2.5-1.2B Q6_K 918.31MB, LoRA→merge→quantize) ④ B(hierarchical long-context) → D(kf-deberta) → A(len512+TTA).
+
+- `slm27-054` deploy-v2 build running: full-70k students (gen2_l448: 8ep-sched stop@7; student_base_12ep: 12ep-sched stop@8), OOF-clean teachers, → `model/deploy2/`. `script.py`/`prepare_submission.py` rewritten for the 3-member recipe (fold-1 tuned 0.7685). Legacy `model/deploy` excluded from packaging.
+- `slm27-055/056` ELECTRA distill experiments ready (gen-1 teacher, len448, batch 64, LR 3e-5): monologg/koelectra-base-v3-discriminator, snunlp/KR-ELECTRA-discriminator downloaded.
+- **① submit.zip REBUILT: 813.89MB / 1024MB — PASS.** deploy-v2 = gen2_l448 (full-70k, stop@7) + student_base_12ep (full-70k, stop@8) + xgb; dry-run OK (all 3 members active). Expected score ≈ fold-1 tuned 0.7685 (fold-1 is hardest fold; OOF-equivalent likely ~0.773).
+- **② ELECTRA verdict: REJECT.** `slm27-055` koelectra-base-v3 0.7446 raw @8ep; `slm27-056` KR-ELECTRA 0.7478 raw @8ep (both < 0.75 standalone). Blend: swap-for-base-student +0.0010 (0.7695), both-added +0.0014 (0.7699) — below the +0.002 bar. Marginal diversity, no breakthrough. (Note: koelectra-swap is budget-neutral and slightly positive; can fold into a final recipe rebuild later.)
+- **③ quantized sLLM track begins** per user roadmap: gate probe first — Qwen3-1.7B LoRA seq-cls + KD (bf16 eval); only if it clearly beats ~0.76 standalone does the quantize-and-ship engineering (GGUF Q4_K_M 938.6MB / llama.cpp logprob classification) proceed.
+- `slm27-057` **Qwen3-1.7B LoRA gate probe: REJECT.** Epoch-1 macro 0.7290 (< 0.75 gate); severe WDDM memory spill (32GB VRAM saturated, 134W power draw, epoch+eval took 4h vs planned 1h) — same hardware failure mode as every prior Qwen run. Killed at ep1 per the 3h rule. sLLM caveat: Qwen tokenizer covers rich_v4 fully at len640 (median 267 tokens, 0% truncated) — long-context value confirmed in principle, but this hardware can't train 1.7B-class models practically.
+- `slm27-059` **LFM2.5-1.2B probe: NO thrashing (16.9GB VRAM, 28min/epoch) and 0.7382 @1ep** — the strongest 1-epoch signal of any model in this repo (custom last-token-pool head + LoRA all-linear + KD, rich_v5 len512, truncation only 4.9%). 1.2B-class is practical on this hardware; the WDDM wall sits between 1.2B and 1.7B. "Qwen VL 1B": no official repo exists (smallest official VL is 2B/3B) — flagged for user substitution or skip.
+- `slm27-060` LFM 3-epoch extended run launched — gate: ≥0.755 standalone reopens the quantized-sLLM ship path (LFM2.5-1.2B Q6_K 918MB fits the budget alone).
+- **Context-length audit (reshapes plan B)**: rich_v4 klue tokens median 424 / p90 535 / max 737 → len448 truncates 41.4%, len512 only 16.3%. rich_v4 also CAPS history at 8 items while sessions have up to 12 (median 8) — added `rich_v5` (full 12-item history) to the runner. rich_v5 lengths: median 446 / p90 684 / max 968 → klue@512 still truncates 41.8% (but drops oldest items first). **Conclusion: full sessions are ≤1k tokens — hierarchical encoding is overkill; the plan-B slot becomes (B-1) klue-large gen-2 distill @ rich_v5+len512, and (B-2) a long-context sLLM at len~768 if the Qwen gate passes (full coverage).**
+
+### STOPPED BY USER (2026-07-04)
+
+All processes were halted mid-flight at the user's request. State at stop:
+- **Submission is ready**: `submit.zip` (669MB, deploy_7 ensemble, honest fold-2 0.749 / fold-1 0.7525). Nothing pending for submission.
+- `slm27-035` Qwen 3h trial: **closed, negative** (batch-64 WDDM memory-spill made epochs 10x slower; best Qwen 0.6744@1ep vs klue-base 0.7334@12min). Untried variant: LoRA + rich_v4.
+- `slm27-036/038` augmentation: both negative (template surface forms are signal).
+- `slm27-037` LLM paraphrase: 22,201 paraphrases generated (`paraphrases.jsonl` kept); **A/B was killed mid-run — rerun `run_exp.py` to get the verdict.**
+- `slm27-030` OOF build: fold-3 was mid-build when killed; **fold3-5 caches absent — rerun `run_exp.py` (skips existing fold caches automatically).**
+- Queued and ready to run after OOF: `slm27-033` (OOF recipe retune), `slm27-032` (ensemble→klue distill), `slm27-034` (klue len448).
+
+Key findings:
+- **The prompts are Korean-heavy but every transformer tried so far (BERT, DeBERTa-v3, DistilRoBERTa, ModernBERT) uses an English tokenizer** — this explains part of the transformer failure track (0.13–0.55). multilingual-e5-small was the only multilingual one and scored best (0.5281). `klue/roberta-base` (443MB) downloaded for a Korean-native retry (`slm27-013`).
+- **Bigger transformer bug: `rich_v3` puts the current prompt LAST, and 71.3% of rows exceed max_length=288 tokens (median 453) — so in 71% of rows the current prompt was completely truncated away** (klue respond_only F1 0.26 vs 1.00 for linear was the giveaway). Every transformer run in this repo trained mostly promptless. Added `rich_v4` text mode (prompt first, trajectory+meta next, most-recent-first history fills the rest).
+- Even the truncated DeBERTa probs add ensemble diversity: the 9-member grand blend rerun reached **0.7118** with DeBERTa at weight 0.18 — transformers read history patterns that TF-IDF misses. A properly-prompted rich_v4 transformer is the highest-leverage next step.
+- Within the search family no prompt token reaches purity>0.5 (n>=80): glob/grep/list/read are intrinsically ambiguous from text alone. Transition structure helps instead: `list_directory` opens 42% of sessions, `read_file` follows `grep_search` most often, `glob→grep` chains.
+- Action n-gram priors alone: unigram 0.1392 / bigram 0.1954 / trigram 0.1968 — weak standalone, but multiplying `prior^0.3` into a strong model gains ~+0.009.
+- Korean cue regexes + prompt↔open_files/history-args cross features lift the linear SVC from 0.6347 to 0.6589 tuned.
+- GPU XGBoost needs reduced features: 115k feats × depth9 histograms requested 40.7GB VRAM (OOM); 40k feats × depth7 × max_bin128 fits and trains in ~11 min on the RTX 5090.
+- Aligned fold-1 probability caches now live in `experiments/slm27-common/prob_cache/` (`fold1_scores.npz`: xgb+linear trio+family router; `fold1_scores_v2.npz`: v2-feature trio+bigram prior) for fast stacking experiments.

@@ -1,0 +1,89 @@
+{
+  "experiment_id": "slm26-003",
+  "description": "GPU full fine-tuning probe for multilingual-e5-small sequence classification.",
+  "model_path": "C:\\Users\\mamy0\\Desktop\\ai_happylife\\hf_models\\intfloat__multilingual-e5-small",
+  "model_local_size_mb": 470.0,
+  "text_mode": "rich_v2",
+  "train_samples": 28000,
+  "val_samples": 7000,
+  "epochs_configured": 3,
+  "batch_size": 64,
+  "grad_accum_steps": 1,
+  "learning_rate": 3e-05,
+  "loss": "weighted_ce",
+  "use_lora": false,
+  "time_limited": false,
+  "best_macro_f1": 0.4063569805857435,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 2.4355862984374235,
+      "macro_f1": 0.1950921140037384,
+      "per_class_f1": {
+        "apply_patch": 0.31965442764578833,
+        "ask_user": 0.0,
+        "edit_file": 0.4541552867733125,
+        "glob_pattern": 0.3247373447946514,
+        "grep_search": 0.0345821325648415,
+        "lint_or_typecheck": 0.0,
+        "list_directory": 0.34185733512786004,
+        "plan_task": 0.07222222222222222,
+        "read_file": 0.34332425068119893,
+        "respond_only": 0.11038961038961038,
+        "run_bash": 0.07942238267148015,
+        "run_tests": 0.22346368715083798,
+        "web_search": 0.0,
+        "write_file": 0.42748091603053434
+      },
+      "elapsed_sec": 46.63,
+      "global_step": 438
+    },
+    {
+      "epoch": 2,
+      "train_loss": 2.0379102431475844,
+      "macro_f1": 0.38005686390344656,
+      "per_class_f1": {
+        "apply_patch": 0.4157427937915743,
+        "ask_user": 0.0,
+        "edit_file": 0.6751760563380281,
+        "glob_pattern": 0.39092240117130306,
+        "grep_search": 0.12333333333333334,
+        "lint_or_typecheck": 0.0,
+        "list_directory": 0.3048327137546468,
+        "plan_task": 0.4577373211963589,
+        "read_file": 0.4380429812528578,
+        "respond_only": 0.7080213903743315,
+        "run_bash": 0.6047516198704104,
+        "run_tests": 0.35038363171355497,
+        "web_search": 0.0,
+        "write_file": 0.8518518518518519
+      },
+      "elapsed_sec": 83.62,
+      "global_step": 876
+    },
+    {
+      "epoch": 3,
+      "train_loss": 1.8047672760541036,
+      "macro_f1": 0.4063569805857435,
+      "per_class_f1": {
+        "apply_patch": 0.45714285714285713,
+        "ask_user": 0.0,
+        "edit_file": 0.707638279192274,
+        "glob_pattern": 0.4156064461407973,
+        "grep_search": 0.2163355408388521,
+        "lint_or_typecheck": 0.056910569105691054,
+        "list_directory": 0.281767955801105,
+        "plan_task": 0.45864661654135336,
+        "read_file": 0.4598508117595437,
+        "respond_only": 0.7266949152542372,
+        "run_bash": 0.6452947259565667,
+        "run_tests": 0.3974522292993631,
+        "web_search": 0.015503875968992248,
+        "write_file": 0.8501529051987767
+      },
+      "elapsed_sec": 120.74,
+      "global_step": 1314
+    }
+  ],
+  "elapsed_sec": 120.74
+}

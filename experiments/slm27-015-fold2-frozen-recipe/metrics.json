@@ -1,0 +1,26 @@
+{
+  "experiment_id": "slm27-015",
+  "description": "Fold-2 generalization check of the frozen fold-1 grand-blend recipe (weights, mask 0.2, multipliers).",
+  "fold1_reproduced_macro_f1": 0.7013802768786958,
+  "fold2_raw_blend": 0.6831614476136786,
+  "fold2_masked": 0.695365927854547,
+  "fold2_frozen_recipe": 0.6983684493283289,
+  "overfit_gap": 0.003,
+  "per_class_f1_fold2": {
+    "apply_patch": 0.9316195372750643,
+    "ask_user": 0.6101694915254238,
+    "edit_file": 0.9593604263824117,
+    "glob_pattern": 0.6103286384976526,
+    "grep_search": 0.5935879302215936,
+    "lint_or_typecheck": 0.5990453460620525,
+    "list_directory": 0.4494061757719715,
+    "plan_task": 0.6043851286939943,
+    "read_file": 0.4801964998464845,
+    "respond_only": 0.9995171414775471,
+    "run_bash": 0.7871690427698574,
+    "run_tests": 0.7723076923076924,
+    "web_search": 0.4020618556701031,
+    "write_file": 0.9780033840947546
+  },
+  "elapsed_sec": 1434.91
+}

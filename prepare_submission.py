@@ -14,6 +14,12 @@ import shutil
 import zipfile
 import sys
 
+if hasattr(sys.stdout, 'reconfigure'):
+    try:
+        sys.stdout.reconfigure(encoding='utf-8')
+    except Exception:
+        pass
+
 def prepare_submission():
     print("=" * 60)
     print(" 📦 DACON 제출용 폴더 및 압축 파일 자동 준비 스크립트")
@@ -26,21 +32,34 @@ def prepare_submission():
     # 1. 필수 구성 요소 확인
     required_files = ["script.py", "requirements.txt"]
     required_dirs = ["model"]
+    required_model_files = [
+        os.path.join("deploy2", "recipe.json"),
+        os.path.join("deploy2", "classical.joblib"),
+        os.path.join("deploy2", "xgb_model.ubj"),
+        os.path.join("deploy2", "bigram_prior.json"),
+        os.path.join("deploy2", "gen2_l448"),
+        os.path.join("deploy2", "student_base_12ep"),
+    ]
     
     print("\n[Step 1] 필수 파일 및 디렉토리 검증 중...")
     missing_items = []
     for f in required_files:
         if not os.path.exists(os.path.join(base_dir, f)):
             missing_items.append(f)
-    for d in required_dirs:
-        if not os.path.exists(os.path.join(base_dir, d)) or not os.listdir(os.path.join(base_dir, d)):
-            missing_items.append(f"{d}/ (폴더 없음 또는 비어있음)")
+            
+    model_dir = os.path.join(base_dir, "model")
+    if not os.path.exists(model_dir):
+        missing_items.append("model/ (폴더 없음)")
+    else:
+        for mf in required_model_files:
+            if not os.path.exists(os.path.join(model_dir, mf)):
+                missing_items.append(f"model/{mf}")
             
     if missing_items:
         print(f"❌ [에러] 제출을 위한 필수 항목이 누락되었습니다: {missing_items}")
-        print("💡 팁: 먼저 `python train.py`를 실행하여 모델을 학습하고 가중치를 생성해 주세요.")
+        print("💡 팁: 모델 학습/생성 스크립트(`python train.py` 또는 실험 스크립트)를 실행하여 모델 가중치를 준비해 주세요.")
         sys.exit(1)
-    print("  ✅ 모든 필수 항목(script.py, requirements.txt, model/) 확인 완료.")
+    print("  ✅ 모든 필수 항목(script.py, requirements.txt, model/) 및 훈련된 모델 가중치 확인 완료.")
     
     # 2. `submission/` 폴더 초기화 및 복사
     print("\n[Step 2] `submission/` 스테이징 폴더 준비 중...")
@@ -48,8 +67,13 @@ def prepare_submission():
         shutil.rmtree(submission_dir)
     os.makedirs(submission_dir, exist_ok=True)
     
-    # 제외할 불필요 파일 목록 (.pyc, 캐시, OS 숨김파일, 주피터 노트북 등)
-    ignore_patterns = shutil.ignore_patterns("*.pyc", "__pycache__", ".DS_Store", "*.git*", "*.ipynb")
+    # 제외할 불필요 파일 목록 (.pyc, 캐시, OS 숨김파일, 주피터 노트북, 구버전 transductive 모델 아티팩트)
+    ignore_patterns = shutil.ignore_patterns(
+        "*.pyc", "__pycache__", ".DS_Store", "*.git*", "*.ipynb",
+        "tfidf_logreg.pkl", "terminal_rich_logreg.pkl", "terminal_ensemble_logreg.joblib",
+        "step_prior.json", "train_id_action.json", "fallback_policy.json",
+        "deploy",  # legacy deploy-v1 members are superseded by model/deploy2
+    )
     
     # 복사할 항목 목록 (src/ 폴더가 있다면 추가)
     items_to_copy = required_files + required_dirs
@@ -79,8 +103,8 @@ def prepare_submission():
                 if file.endswith((".pyc", ".ipynb")) or file == ".DS_Store":
                     continue
                 file_path = os.path.join(root, file)
-                # submission/ 폴더 자체는 zip 경로에서 제외하여 루트에 위치시킴
-                arcname = os.path.relpath(file_path, submission_dir)
+                # submission/ 폴더 자체는 zip 경로에서 제외하여 루트에 위치시킴 (리눅스 호환을 위해 슬래시 통일)
+                arcname = os.path.relpath(file_path, submission_dir).replace("\\", "/")
                 zf.write(file_path, arcname)
                 
     # 4. 검증 리포트

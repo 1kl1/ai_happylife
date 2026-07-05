@@ -1,0 +1,23 @@
+{
+  "experiment_id": "slm27-003",
+  "description": "Future-history-free DeBERTa-v3-small probe with rich_v3 history/action-args text and milder weighted CE.",
+  "model_path": "hf_models/microsoft__deberta-v3-small",
+  "text_mode": "rich_v3",
+  "max_length": 320,
+  "epochs": 3,
+  "batch_size": 72,
+  "grad_accum_steps": 1,
+  "learning_rate": 2.5e-05,
+  "weight_decay": 0.01,
+  "warmup_ratio": 0.08,
+  "max_train_samples": 28000,
+  "max_val_samples": 7000,
+  "loss": "weighted_ce",
+  "focal_gamma": 1.5,
+  "class_weight_power": 0.35,
+  "seed": 42,
+  "amp_dtype": "fp16",
+  "gradient_checkpointing": false,
+  "use_lora": false,
+  "max_train_seconds": 1500
+}

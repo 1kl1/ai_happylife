@@ -1,0 +1,26 @@
+{
+  "experiment_id": "slm26-019",
+  "description": "Future-history rule with rich-text LogisticRegression fallback for terminal rows.",
+  "val_samples": 14000,
+  "terminal_val_samples": 2355,
+  "macro_f1": 0.9424846430751359,
+  "terminal_macro_f1": 0.5235773261581113,
+  "per_class_f1": {
+    "apply_patch": 0.9352084379708689,
+    "ask_user": 0.9078564500484966,
+    "edit_file": 0.9718531862193199,
+    "glob_pattern": 0.9456928838951311,
+    "grep_search": 0.9536016406049731,
+    "lint_or_typecheck": 0.8888888888888888,
+    "list_directory": 0.9505747126436782,
+    "plan_task": 0.9477543538038496,
+    "read_file": 0.9524330235101148,
+    "respond_only": 0.984313725490196,
+    "run_bash": 0.9489340604858701,
+    "run_tests": 0.9308310991957105,
+    "web_search": 0.8852459016393442,
+    "write_file": 0.9915966386554622
+  },
+  "final_model_path": "C:\\Users\\mamy0\\Desktop\\ai_happylife\\model\\terminal_rich_logreg.pkl",
+  "final_model_size_mb": 6.66
+}

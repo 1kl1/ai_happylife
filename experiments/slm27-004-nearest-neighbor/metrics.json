@@ -1,0 +1,112 @@
+{
+  "experiment_id": "slm27-004",
+  "description": "Future-history-free TF-IDF nearest-neighbor classifier for repeated synthetic prompt/history templates.",
+  "train_samples": 56000,
+  "val_samples": 14000,
+  "feature_shape": [
+    70000,
+    145000
+  ],
+  "ks": {
+    "3": {
+      "macro_f1": 0.41128203785383316,
+      "per_class_f1": {
+        "apply_patch": 0.30457380457380456,
+        "ask_user": 0.36465116279069765,
+        "edit_file": 0.6473610462400747,
+        "glob_pattern": 0.1985002205558006,
+        "grep_search": 0.2740911713791114,
+        "lint_or_typecheck": 0.21447253705318223,
+        "list_directory": 0.20996912218791355,
+        "plan_task": 0.3911504424778761,
+        "read_file": 0.27212918660287083,
+        "respond_only": 0.9818007662835249,
+        "run_bash": 0.4365924491771539,
+        "run_tests": 0.3399885909868796,
+        "web_search": 0.22344322344322345,
+        "write_file": 0.8992248062015504
+      }
+    },
+    "5": {
+      "macro_f1": 0.41253508902012465,
+      "per_class_f1": {
+        "apply_patch": 0.31928606841844326,
+        "ask_user": 0.37545126353790614,
+        "edit_file": 0.6252100840336134,
+        "glob_pattern": 0.19664703217036703,
+        "grep_search": 0.29020689655172416,
+        "lint_or_typecheck": 0.2209737827715356,
+        "list_directory": 0.18393030009680542,
+        "plan_task": 0.3818019625334523,
+        "read_file": 0.29905471211687196,
+        "respond_only": 0.9842180774748924,
+        "run_bash": 0.45755395683453237,
+        "run_tests": 0.36126840317100795,
+        "web_search": 0.19439252336448598,
+        "write_file": 0.8854961832061069
+      }
+    },
+    "9": {
+      "macro_f1": 0.4222254253977019,
+      "per_class_f1": {
+        "apply_patch": 0.3218970736629667,
+        "ask_user": 0.3891402714932127,
+        "edit_file": 0.6396761133603239,
+        "glob_pattern": 0.1984732824427481,
+        "grep_search": 0.2922868741542625,
+        "lint_or_typecheck": 0.23246492985971945,
+        "list_directory": 0.1831610044313146,
+        "plan_task": 0.37823371989295274,
+        "read_file": 0.3064146620847652,
+        "respond_only": 0.985188724319159,
+        "run_bash": 0.46748350612629597,
+        "run_tests": 0.384829894032348,
+        "web_search": 0.20662768031189083,
+        "write_file": 0.9252782193958664
+      }
+    },
+    "17": {
+      "macro_f1": 0.4220383622543333,
+      "per_class_f1": {
+        "apply_patch": 0.32621156852527355,
+        "ask_user": 0.40286481647269473,
+        "edit_file": 0.648444863336475,
+        "glob_pattern": 0.1973929236499069,
+        "grep_search": 0.30365116889939586,
+        "lint_or_typecheck": 0.21891604675876727,
+        "list_directory": 0.18495297805642633,
+        "plan_task": 0.3743218806509946,
+        "read_file": 0.313571227872998,
+        "respond_only": 0.9805595068752964,
+        "run_bash": 0.46494464944649444,
+        "run_tests": 0.38136986301369863,
+        "web_search": 0.2101010101010101,
+        "write_file": 0.9012345679012346
+      }
+    },
+    "33": {
+      "macro_f1": 0.42419374162756274,
+      "per_class_f1": {
+        "apply_patch": 0.314192849404117,
+        "ask_user": 0.3974706413730804,
+        "edit_file": 0.660302677532014,
+        "glob_pattern": 0.17535314174378958,
+        "grep_search": 0.3115169964485033,
+        "lint_or_typecheck": 0.21714285714285714,
+        "list_directory": 0.1885558583106267,
+        "plan_task": 0.3825929283771532,
+        "read_file": 0.31864782488223886,
+        "respond_only": 0.9763928234183191,
+        "run_bash": 0.49390519187358917,
+        "run_tests": 0.40879828326180256,
+        "web_search": 0.2156448202959831,
+        "write_file": 0.8781954887218045
+      }
+    }
+  },
+  "best": {
+    "k": 33,
+    "macro_f1": 0.42419374162756274
+  },
+  "elapsed_sec": 574.0
+}

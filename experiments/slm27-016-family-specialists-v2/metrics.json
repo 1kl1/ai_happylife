@@ -1,0 +1,44 @@
+{
+  "experiment_id": "slm27-016",
+  "description": "Search and communicate family specialists (v2 features) injected into the slm27-014 masked blend.",
+  "base_masked_blend": 0.7013802768786958,
+  "specialists": {
+    "search": {
+      "within_family_macro_f1": 0.533471059714925
+    },
+    "communicate": {
+      "within_family_macro_f1": 0.7573475887036287
+    }
+  },
+  "injection": {
+    "search_beta_0.2": 0.6981008196893262,
+    "search_beta_0.35": 0.6956030896409396,
+    "search_beta_0.5": 0.6924021420270996,
+    "search_beta_0.65": 0.6887579294505934,
+    "communicate_beta_0.2": 0.701625689249021,
+    "communicate_beta_0.35": 0.7007599020991492,
+    "communicate_beta_0.5": 0.7007817726679766,
+    "communicate_beta_0.65": 0.7008115333799303
+  },
+  "best": {
+    "macro_f1": 0.7021038229178015,
+    "mode": "injected_retuned"
+  },
+  "best_per_class_f1": {
+    "apply_patch": 0.9272264631043257,
+    "ask_user": 0.5477338476374156,
+    "edit_file": 0.9578152753108348,
+    "glob_pattern": 0.6034308779011099,
+    "grep_search": 0.5771543086172345,
+    "lint_or_typecheck": 0.6120689655172413,
+    "list_directory": 0.4583732057416268,
+    "plan_task": 0.6206896551724138,
+    "read_file": 0.5399491094147583,
+    "respond_only": 0.9995166747220879,
+    "run_bash": 0.7852697095435685,
+    "run_tests": 0.7584033613445378,
+    "web_search": 0.4519230769230769,
+    "write_file": 0.98989898989899
+  },
+  "elapsed_sec": 376.01
+}

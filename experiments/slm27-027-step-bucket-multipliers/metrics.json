@@ -1,0 +1,111 @@
+{
+  "experiment_id": "slm27-027",
+  "description": "Per-step-bucket class multipliers learned on fold-1, honestly validated on fold-2.",
+  "fold1_members": [
+    "deberta_v4",
+    "klue_v4",
+    "klue_v4_12ep",
+    "linear_svc_full_v2",
+    "ridge_lean_v2",
+    "xgb_gpu"
+  ],
+  "fold2_members": [
+    "deberta_v4",
+    "klue_v4",
+    "linear_svc_full_v2",
+    "ridge_lean_v2",
+    "xgb_gpu"
+  ],
+  "baseline": {
+    "fold1": 0.752262785119137,
+    "fold2": 0.7490953947230964
+  },
+  "bucket_mult": {
+    "fold1": 0.7473946201690744,
+    "fold2": 0.7396042229221341
+  },
+  "verdict": "reject",
+  "bucket_multipliers": {
+    "s0": {
+      "apply_patch": 0.9674059748649597,
+      "ask_user": 1.0714646577835083,
+      "edit_file": 1.0634863376617432,
+      "glob_pattern": 1.003753423690796,
+      "grep_search": 1.0655053853988647,
+      "lint_or_typecheck": 1.073264241218567,
+      "list_directory": 1.140138864517212,
+      "plan_task": 1.0824567079544067,
+      "read_file": 1.1608483791351318,
+      "respond_only": 1.0755301713943481,
+      "run_bash": 1.052065134048462,
+      "run_tests": 0.7781805992126465,
+      "web_search": 1.0755301713943481,
+      "write_file": 0.39036986231803894
+    },
+    "s1_2": {
+      "apply_patch": 0.6261978709347724,
+      "ask_user": 1.0599076336175355,
+      "edit_file": 0.843328409198691,
+      "glob_pattern": 1.4711692730047987,
+      "grep_search": 1.1848376066816109,
+      "lint_or_typecheck": 1.5236485281656618,
+      "list_directory": 0.9447026735884754,
+      "plan_task": 0.7704353469374914,
+      "read_file": 1.1611868834525905,
+      "respond_only": 1.4357738625845846,
+      "run_bash": 0.8685302368219128,
+      "run_tests": 1.3830620656817603,
+      "web_search": 1.2579912191882714,
+      "write_file": 0.49639847420019195
+    },
+    "s3_5": {
+      "apply_patch": 1.1502654482600692,
+      "ask_user": 1.0465664321475843,
+      "edit_file": 1.0499103982242262,
+      "glob_pattern": 1.0595662091754559,
+      "grep_search": 0.9891029861864119,
+      "lint_or_typecheck": 1.1078505611497764,
+      "list_directory": 1.1321402690301074,
+      "plan_task": 1.075284216286625,
+      "read_file": 1.313736621140367,
+      "respond_only": 1.1333291637359963,
+      "run_bash": 1.0852962984407604,
+      "run_tests": 0.7640103022697012,
+      "web_search": 1.062850674026255,
+      "write_file": 0.39036986233346843
+    },
+    "s6_9": {
+      "apply_patch": 0.6488960156258972,
+      "ask_user": 1.0662118216875327,
+      "edit_file": 1.045558612269489,
+      "glob_pattern": 0.9975718140199711,
+      "grep_search": 1.1290642756789153,
+      "lint_or_typecheck": 1.0485098571733613,
+      "list_directory": 2.0180463891271865,
+      "plan_task": 1.1654270969980982,
+      "read_file": 1.1572868056177312,
+      "respond_only": 1.1033568765389679,
+      "run_bash": 1.0830718528032024,
+      "run_tests": 0.9940213597404881,
+      "web_search": 1.0555960571540872,
+      "write_file": 0.3932603008829206
+    },
+    "s10p": {
+      "apply_patch": 0.5447177794246839,
+      "ask_user": 0.9295980601440531,
+      "edit_file": 0.8436266557185728,
+      "glob_pattern": 1.003753423710754,
+      "grep_search": 1.0552508661820361,
+      "lint_or_typecheck": 0.7644342373648106,
+      "list_directory": 2.187586521268971,
+      "plan_task": 1.1211731065002533,
+      "read_file": 1.1583422128506597,
+      "respond_only": 0.6007136923669091,
+      "run_bash": 1.040269467334128,
+      "run_tests": 0.7781805992244452,
+      "web_search": 1.1519735055835065,
+      "write_file": 0.3892835899524343
+    }
+  },
+  "elapsed_sec": 7.62
+}

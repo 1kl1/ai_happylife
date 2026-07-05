@@ -1,0 +1,60 @@
+{
+  "experiment_id": "slm27-036",
+  "description": "Rule-based prompt augmentation A/B on LinearSVC v2 testbed (fold-1).",
+  "augmented_rows": 41805,
+  "aug_plan": {
+    "web_search": 3,
+    "ask_user": 2,
+    "plan_task": 2,
+    "lint_or_typecheck": 2,
+    "list_directory": 2,
+    "glob_pattern": 1,
+    "grep_search": 1,
+    "read_file": 1
+  },
+  "variants": {
+    "baseline": {
+      "raw_macro_f1": 0.6483588634435675,
+      "tuned_macro_f1": 0.6584835429777388,
+      "per_class_f1": {
+        "apply_patch": 0.855538540071465,
+        "ask_user": 0.5185909980430529,
+        "edit_file": 0.9261958997722096,
+        "glob_pattern": 0.5378151260504201,
+        "grep_search": 0.5624550467513786,
+        "lint_or_typecheck": 0.5015673981191222,
+        "list_directory": 0.37860861334595364,
+        "plan_task": 0.5679702048417132,
+        "read_file": 0.4691358024691358,
+        "respond_only": 0.9995171414775471,
+        "run_bash": 0.72544080604534,
+        "run_tests": 0.680577849117175,
+        "web_search": 0.5037878787878788,
+        "write_file": 0.9915682967959528
+      }
+    },
+    "augmented": {
+      "raw_macro_f1": 0.642326587712053,
+      "tuned_macro_f1": 0.6504861565625302,
+      "per_class_f1": {
+        "apply_patch": 0.8518896833503575,
+        "ask_user": 0.490216271884655,
+        "edit_file": 0.9239057239057239,
+        "glob_pattern": 0.5210810810810811,
+        "grep_search": 0.5595542140701184,
+        "lint_or_typecheck": 0.5100105374077977,
+        "list_directory": 0.3561786085150571,
+        "plan_task": 0.5674008810572687,
+        "read_file": 0.4593329432416618,
+        "respond_only": 0.9985528219971056,
+        "run_bash": 0.7228315054835494,
+        "run_tests": 0.6666666666666666,
+        "web_search": 0.4893203883495146,
+        "write_file": 0.9898648648648649
+      }
+    }
+  },
+  "delta_tuned": -0.00799738641520864,
+  "verdict": "no_gain",
+  "elapsed_sec": 2150.06
+}

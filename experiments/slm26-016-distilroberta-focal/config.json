@@ -1,0 +1,23 @@
+{
+  "experiment_id": "slm26-016",
+  "description": "GPU DistilRoBERTa-base full-fold focal-loss fine-tune.",
+  "model_path": "hf_models/distilbert__distilroberta-base",
+  "text_mode": "rich_v2",
+  "max_length": 256,
+  "epochs": 6,
+  "batch_size": 96,
+  "grad_accum_steps": 1,
+  "learning_rate": 4e-05,
+  "weight_decay": 0.01,
+  "warmup_ratio": 0.08,
+  "max_train_samples": 56000,
+  "max_val_samples": 14000,
+  "loss": "focal",
+  "focal_gamma": 1.5,
+  "class_weight_power": 1.0,
+  "seed": 42,
+  "amp_dtype": "fp16",
+  "gradient_checkpointing": false,
+  "use_lora": false,
+  "max_train_seconds": 1740
+}

@@ -1,0 +1,48 @@
+{
+  "experiment_id": "slm26-022",
+  "description": "Fold-1 terminal candidate sweep with char TF-IDF, richer word features, word+char union, and GPU XGBoost.",
+  "status": "stopped_after_candidate_models",
+  "stop_reason": "Candidate fitting completed, but the exploratory blend search was too slow for a low-priority sweep. Single-model results were sufficient to select follow-up candidates.",
+  "val_samples": 14000,
+  "terminal_train_samples": 9319,
+  "terminal_val_samples": 2355,
+  "singles": {
+    "all_current_word": {
+      "macro_f1": 0.9345028882974445,
+      "terminal_macro_f1": 0.4377264754166849
+    },
+    "all_rich_word_plus": {
+      "macro_f1": 0.9411107207224055,
+      "terminal_macro_f1": 0.5179937050684914
+    },
+    "terminal_current_word": {
+      "macro_f1": 0.9379316581060991,
+      "terminal_macro_f1": 0.42950787466269896
+    },
+    "terminal_rich_word_plus": {
+      "macro_f1": 0.9213968257144599,
+      "terminal_macro_f1": 0.36385218435934435
+    },
+    "all_current_char": {
+      "macro_f1": 0.9341873041841856,
+      "terminal_macro_f1": 0.43223035660004644
+    },
+    "terminal_current_char": {
+      "macro_f1": 0.9366969730907744,
+      "terminal_macro_f1": 0.42248781907401484
+    },
+    "all_rich_word_char": {
+      "macro_f1": 0.9447110540065801,
+      "terminal_macro_f1": 0.5346772886838244
+    },
+    "terminal_rich_word_char": {
+      "macro_f1": 0.9311370709080358,
+      "terminal_macro_f1": 0.3995717124939819
+    },
+    "terminal_xgb_gpu": {
+      "macro_f1": 0.9414142813617568,
+      "terminal_macro_f1": 0.38996548457968583
+    }
+  },
+  "follow_up": "Only all_rich_word_char looked worth carrying into a faster OOF validation; GPU XGBoost and terminal-only char variants were rejected."
+}

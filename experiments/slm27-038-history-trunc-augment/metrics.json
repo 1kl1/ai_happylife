@@ -1,0 +1,60 @@
+{
+  "experiment_id": "slm27-038",
+  "description": "History-truncation augmentation (surface-preserving) A/B on LinearSVC v2 testbed.",
+  "augmented_rows": 26611,
+  "aug_plan": {
+    "web_search": 3,
+    "ask_user": 2,
+    "plan_task": 2,
+    "lint_or_typecheck": 2,
+    "list_directory": 2,
+    "glob_pattern": 1,
+    "grep_search": 1,
+    "read_file": 1
+  },
+  "variants": {
+    "baseline": {
+      "raw_macro_f1": 0.6475795530977656,
+      "tuned_macro_f1": 0.6565750142194491,
+      "per_class_f1": {
+        "apply_patch": 0.8575727181544633,
+        "ask_user": 0.5083743842364532,
+        "edit_file": 0.9230769230769231,
+        "glob_pattern": 0.5410103204780011,
+        "grep_search": 0.5471698113207547,
+        "lint_or_typecheck": 0.48847926267281105,
+        "list_directory": 0.3773937412424101,
+        "plan_task": 0.566340160284951,
+        "read_file": 0.48639913816321034,
+        "respond_only": 0.9995171414775471,
+        "run_bash": 0.7270044269552386,
+        "run_tests": 0.6798131811105345,
+        "web_search": 0.5,
+        "write_file": 0.98989898989899
+      }
+    },
+    "augmented": {
+      "raw_macro_f1": 0.641366932625996,
+      "tuned_macro_f1": 0.6523451172510665,
+      "per_class_f1": {
+        "apply_patch": 0.8588528678304239,
+        "ask_user": 0.5024437927663734,
+        "edit_file": 0.9211877651261442,
+        "glob_pattern": 0.5241596638655462,
+        "grep_search": 0.5429864253393665,
+        "lint_or_typecheck": 0.5,
+        "list_directory": 0.3643227937706465,
+        "plan_task": 0.5456329735034348,
+        "read_file": 0.4773662551440329,
+        "respond_only": 0.9995171414775471,
+        "run_bash": 0.7158859470468432,
+        "run_tests": 0.6748971193415638,
+        "web_search": 0.517304189435337,
+        "write_file": 0.9882747068676717
+      }
+    }
+  },
+  "delta_tuned": -0.004229896968382607,
+  "verdict": "no_gain",
+  "elapsed_sec": 1823.1
+}

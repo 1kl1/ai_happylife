@@ -1,0 +1,50 @@
+{
+  "experiment_id": "slm27-037",
+  "description": "LLM (Qwen2.5-0.5B-Instruct) paraphrase augmentation A/B on LinearSVC v2 testbed.",
+  "augmented_rows": 20504,
+  "variants": {
+    "baseline": {
+      "raw_macro_f1": 0.6501423047528995,
+      "tuned_macro_f1": 0.6600433546696919,
+      "per_class_f1": {
+        "apply_patch": 0.8585807750377453,
+        "ask_user": 0.5074925074925075,
+        "edit_file": 0.926774483378257,
+        "glob_pattern": 0.5437534397358282,
+        "grep_search": 0.5682585624698504,
+        "lint_or_typecheck": 0.5066964285714286,
+        "list_directory": 0.3731271145480909,
+        "plan_task": 0.5785123966942148,
+        "read_file": 0.46936416184971097,
+        "respond_only": 0.9995166747220879,
+        "run_bash": 0.7286135693215339,
+        "run_tests": 0.6796116504854369,
+        "web_search": 0.5121495327102804,
+        "write_file": 0.988155668358714
+      }
+    },
+    "llm_augmented": {
+      "raw_macro_f1": 0.6428028743902756,
+      "tuned_macro_f1": 0.6531658214499549,
+      "per_class_f1": {
+        "apply_patch": 0.8529854490717511,
+        "ask_user": 0.5247148288973384,
+        "edit_file": 0.9244644870349493,
+        "glob_pattern": 0.5284280936454849,
+        "grep_search": 0.5568491454050037,
+        "lint_or_typecheck": 0.4942648592283629,
+        "list_directory": 0.35419699175157693,
+        "plan_task": 0.5598491988689915,
+        "read_file": 0.46814482177939937,
+        "respond_only": 0.9995166747220879,
+        "run_bash": 0.7263730826323602,
+        "run_tests": 0.6737967914438503,
+        "web_search": 0.4908722109533469,
+        "write_file": 0.9898648648648649
+      }
+    }
+  },
+  "delta_tuned": -0.006877533219736942,
+  "verdict": "no_gain",
+  "elapsed_sec": 1745.37
+}

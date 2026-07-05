@@ -1,0 +1,72 @@
+{
+  "experiment_id": "slm26-001",
+  "description": "Frozen multilingual-e5-small embeddings plus metadata, evaluated with LogReg, LightGBM, and soft blend.",
+  "hf_model": "intfloat/multilingual-e5-small",
+  "hf_model_local_size_mb": 470.0,
+  "n_samples": 70000,
+  "embedding_dim": 384,
+  "meta_dim": 48,
+  "val_samples": 14000,
+  "logreg": {
+    "macro_f1": 0.38138915705112536,
+    "per_class_f1": {
+      "apply_patch": 0.4549161758042592,
+      "ask_user": 0.2476340694006309,
+      "edit_file": 0.4955798231929277,
+      "glob_pattern": 0.30013767783386874,
+      "grep_search": 0.23787610619469027,
+      "lint_or_typecheck": 0.3188180404354588,
+      "list_directory": 0.38506522717049035,
+      "plan_task": 0.377902321857486,
+      "read_file": 0.22994652406417113,
+      "respond_only": 0.6309204647006256,
+      "run_bash": 0.4721951219512195,
+      "run_tests": 0.383082158483228,
+      "web_search": 0.19801980198019803,
+      "write_file": 0.6073546856465006
+    }
+  },
+  "lightgbm": {
+    "macro_f1": 0.36892301753165857,
+    "per_class_f1": {
+      "apply_patch": 0.45220883534136547,
+      "ask_user": 0.18878248974008208,
+      "edit_file": 0.5109178743961352,
+      "glob_pattern": 0.2692889561270802,
+      "grep_search": 0.2986356745831228,
+      "lint_or_typecheck": 0.2646239554317549,
+      "list_directory": 0.3611111111111111,
+      "plan_task": 0.4178154825026511,
+      "read_file": 0.30118164330860125,
+      "respond_only": 0.5377456049638056,
+      "run_bash": 0.4630541871921182,
+      "run_tests": 0.38676844783715014,
+      "web_search": 0.02127659574468085,
+      "write_file": 0.6915113871635611
+    }
+  },
+  "best_blend": {
+    "weight_logreg": 0.45,
+    "macro_f1": 0.41523857812018383,
+    "metrics": {
+      "macro_f1": 0.41523857812018383,
+      "per_class_f1": {
+        "apply_patch": 0.48199672667757776,
+        "ask_user": 0.23690205011389523,
+        "edit_file": 0.5427893942660056,
+        "glob_pattern": 0.3149381541389153,
+        "grep_search": 0.2951580168164685,
+        "lint_or_typecheck": 0.3274725274725275,
+        "list_directory": 0.4052605942523137,
+        "plan_task": 0.41689623507805323,
+        "read_file": 0.29295774647887324,
+        "respond_only": 0.6281383230696352,
+        "run_bash": 0.49631966351209256,
+        "run_tests": 0.41057692307692306,
+        "web_search": 0.22709163346613545,
+        "write_file": 0.7368421052631579
+      }
+    }
+  },
+  "elapsed_sec": 202.57
+}

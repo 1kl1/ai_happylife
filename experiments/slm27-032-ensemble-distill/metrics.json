@@ -1,0 +1,54 @@
+{
+  "experiment_id": "slm27-032",
+  "description": "KLUE-base student distilled from deploy_5 OOF blend (folds 2-5 train, fold-1 eval).",
+  "blend_oof_macro": {
+    "fold1": 0.7489253848422791,
+    "fold2": 0.7490953947230964,
+    "fold3": 0.7471723622359633,
+    "fold4": 0.7483310312030432,
+    "fold5": 0.7464463693067428
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 0.4021341560587083,
+      "macro_f1": 0.6603166632877276,
+      "elapsed_sec": 131.9
+    },
+    {
+      "epoch": 2,
+      "loss": 0.17919576239504226,
+      "macro_f1": 0.7234256629257675,
+      "elapsed_sec": 241.6
+    },
+    {
+      "epoch": 3,
+      "loss": 0.15875665302554223,
+      "macro_f1": 0.7339956547479335,
+      "elapsed_sec": 351.9
+    },
+    {
+      "epoch": 4,
+      "loss": 0.14973090401506178,
+      "macro_f1": 0.7432600505711947,
+      "elapsed_sec": 462.3
+    },
+    {
+      "epoch": 5,
+      "loss": 0.14409076427556064,
+      "macro_f1": 0.7394854880101418,
+      "elapsed_sec": 572.7
+    },
+    {
+      "epoch": 6,
+      "loss": 0.13996537953411062,
+      "macro_f1": 0.7448670723655717,
+      "elapsed_sec": 682.6
+    }
+  ],
+  "best": {
+    "macro_f1": 0.7448670723655717,
+    "epoch": 6
+  },
+  "elapsed_sec": 682.78
+}

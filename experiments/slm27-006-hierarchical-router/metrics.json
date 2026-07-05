@@ -1,0 +1,31 @@
+{
+  "experiment_id": "slm27-006",
+  "description": "Future-history-free hierarchical family router plus within-family action classifiers.",
+  "feature_shape": [
+    70000,
+    94227
+  ],
+  "train_samples": 56000,
+  "val_samples": 14000,
+  "family_macro_f1": 0.9707793281369043,
+  "all_sgd_macro_f1": 0.5883479857115448,
+  "hierarchical_macro_f1": 0.6439624061112187,
+  "mixed_macro_f1": 0.6259056627108531,
+  "mixed_per_class_f1": {
+    "apply_patch": 0.8369201339072214,
+    "ask_user": 0.5287958115183246,
+    "edit_file": 0.9181999556639326,
+    "glob_pattern": 0.43243243243243246,
+    "grep_search": 0.48079505774912706,
+    "lint_or_typecheck": 0.49894736842105264,
+    "list_directory": 0.35502958579881655,
+    "plan_task": 0.5728987993138936,
+    "read_file": 0.421943390720747,
+    "respond_only": 0.997093023255814,
+    "run_bash": 0.7304516755706654,
+    "run_tests": 0.676205617382088,
+    "web_search": 0.33157894736842103,
+    "write_file": 0.9813874788494078
+  },
+  "elapsed_sec": 329.74
+}

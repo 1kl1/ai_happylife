@@ -1,0 +1,45 @@
+{
+  "experiment_id": "slm27-009",
+  "description": "Family-masked linear blend with a dedicated rich SVC search-family specialist.",
+  "base": {},
+  "variants": {
+    "base_blend": 0.6420780539014019,
+    "family_mask_margin_0.0": 0.6510199837075159,
+    "family_mask_margin_0.08": 0.6539784380448894,
+    "family_mask_margin_0.12": 0.6558163821530613,
+    "family_mask_margin_0.16": 0.6550726554931641,
+    "family_mask_margin_0.2": 0.6566856230710664,
+    "search_replace_margin_0.0": 0.6504406552686913,
+    "search_replace_margin_0.08": 0.6499376082976988,
+    "search_replace_margin_0.12": 0.6496930608197944,
+    "search_replace_margin_0.16": 0.6490576747161507,
+    "search_replace_margin_0.2": 0.6481894315212552,
+    "search_replace_margin_0.28": 0.6469124990867083,
+    "mask_plus_search_scores_0.0": 0.6475253507016131,
+    "mask_plus_search_scores_0.08": 0.6499225054850603,
+    "mask_plus_search_scores_0.12": 0.6518986706672912,
+    "mask_plus_search_scores_0.16": 0.6510987251965838,
+    "mask_plus_search_scores_0.2": 0.6524762651154637
+  },
+  "best": {
+    "macro_f1": 0.6566856230710664,
+    "mode": "family_mask_margin_0.2"
+  },
+  "best_per_class_f1": {
+    "apply_patch": 0.8779761904761905,
+    "ask_user": 0.5373134328358209,
+    "edit_file": 0.9343559666140311,
+    "glob_pattern": 0.4570230607966457,
+    "grep_search": 0.5024258760107817,
+    "lint_or_typecheck": 0.5352743561030235,
+    "list_directory": 0.43577981651376146,
+    "plan_task": 0.5685372585096596,
+    "read_file": 0.4454718520533043,
+    "respond_only": 0.9951876804619827,
+    "run_bash": 0.7673593512417638,
+    "run_tests": 0.7063784923563521,
+    "web_search": 0.44398340248962653,
+    "write_file": 0.9865319865319865
+  },
+  "elapsed_sec": 533.5
+}

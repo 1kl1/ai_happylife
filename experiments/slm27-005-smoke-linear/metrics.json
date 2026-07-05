@@ -1,0 +1,74 @@
+{
+  "experiment_id": "slm27-005",
+  "description": "Quick future-history-free smoke test for rich TF-IDF linear/Naive Bayes models.",
+  "feature_shape": [
+    70000,
+    65227
+  ],
+  "train_samples": 56000,
+  "val_samples": 14000,
+  "models": {
+    "sgd_log_balanced": {
+      "macro_f1": 0.4699184817769915,
+      "per_class_f1": {
+        "apply_patch": 0.5544178991277967,
+        "ask_user": 0.2751031636863824,
+        "edit_file": 0.6708706265256306,
+        "glob_pattern": 0.3329169269206746,
+        "grep_search": 0.16940789473684212,
+        "lint_or_typecheck": 0.28820960698689957,
+        "list_directory": 0.4067321178120617,
+        "plan_task": 0.5082612116443745,
+        "read_file": 0.3288328832883288,
+        "respond_only": 0.9571428571428572,
+        "run_bash": 0.5799457994579946,
+        "run_tests": 0.4374193548387097,
+        "web_search": 0.14067278287461774,
+        "write_file": 0.9289256198347108
+      }
+    },
+    "complement_nb_015": {
+      "macro_f1": 0.2921378987477919,
+      "per_class_f1": {
+        "apply_patch": 0.3866432337434095,
+        "ask_user": 0.033444816053511704,
+        "edit_file": 0.40298507462686567,
+        "glob_pattern": 0.30665610142630745,
+        "grep_search": 0.15749811605124342,
+        "lint_or_typecheck": 0.031936127744510975,
+        "list_directory": 0.30617115581316057,
+        "plan_task": 0.17893755824790308,
+        "read_file": 0.27070457354758964,
+        "respond_only": 0.8866695614415979,
+        "run_bash": 0.26852846401718583,
+        "run_tests": 0.3343589743589744,
+        "web_search": 0.06349206349206349,
+        "write_file": 0.46190476190476193
+      }
+    },
+    "complement_nb_05": {
+      "macro_f1": 0.2889360220270884,
+      "per_class_f1": {
+        "apply_patch": 0.38692734169827836,
+        "ask_user": 0.033444816053511704,
+        "edit_file": 0.40469911292256056,
+        "glob_pattern": 0.30629204590423426,
+        "grep_search": 0.15547971179370496,
+        "lint_or_typecheck": 0.03219315895372234,
+        "list_directory": 0.3048780487804878,
+        "plan_task": 0.17218543046357615,
+        "read_file": 0.2702369959987688,
+        "respond_only": 0.887434554973822,
+        "run_bash": 0.26695371367061355,
+        "run_tests": 0.33675564681724846,
+        "web_search": 0.058355437665782495,
+        "write_file": 0.4292682926829268
+      }
+    }
+  },
+  "best": {
+    "name": "sgd_log_balanced",
+    "macro_f1": 0.4699184817769915
+  },
+  "elapsed_sec": 138.74
+}

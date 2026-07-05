@@ -1,0 +1,54 @@
+{
+  "experiment_id": "slm27-012",
+  "description": "Korean intent regexes, prompt-file cross features, and action-bigram prior added to the linear stack.",
+  "feature_shape_full": [
+    70000,
+    115332
+  ],
+  "models": {
+    "sgd_log_full_v2": {
+      "macro_f1": 0.601612171106695,
+      "tuned_macro_f1": 0.6519792470740438
+    },
+    "linear_svc_full_v2": {
+      "macro_f1": 0.6519553344167672,
+      "tuned_macro_f1": 0.6588813456464866
+    },
+    "ridge_lean_v2": {
+      "macro_f1": 0.5646483563248619,
+      "tuned_macro_f1": 0.5904104325246341
+    }
+  },
+  "prior_sweep_on_linear_svc_full_v2": {
+    "alpha_0.0": 0.6588813456464866,
+    "alpha_0.15": 0.6664106459204797,
+    "alpha_0.3": 0.6676021080007313,
+    "alpha_0.5": 0.6615796619700578
+  },
+  "best_blend": {
+    "macro_f1": 0.6576489248469036,
+    "model_weights": {
+      "sgd_log_full_v2": 0.05152454599738121,
+      "linear_svc_full_v2": 0.43438684940338135,
+      "ridge_lean_v2": 0.5140886306762695
+    },
+    "tuned_macro_f1": 0.6665885992353447
+  },
+  "best_per_class_f1": {
+    "apply_patch": 0.8441365660564077,
+    "ask_user": 0.5045965270684372,
+    "edit_file": 0.9196328632191627,
+    "glob_pattern": 0.5702127659574469,
+    "grep_search": 0.5657264502394891,
+    "lint_or_typecheck": 0.5118376550169109,
+    "list_directory": 0.39981317141522654,
+    "plan_task": 0.5804132973944295,
+    "read_file": 0.5015072622636338,
+    "respond_only": 0.9985514244326412,
+    "run_bash": 0.7412935323383084,
+    "run_tests": 0.6850886339937435,
+    "web_search": 0.51953125,
+    "write_file": 0.98989898989899
+  },
+  "elapsed_sec": 981.2
+}

@@ -1,0 +1,67 @@
+{
+  "experiment_id": "slm26-021",
+  "description": "Five-fold OOF robustness check for the fixed slm26-020 terminal ensemble weights and multipliers.",
+  "blend_weights_source": "C:\\Users\\mamy0\\Desktop\\ai_happylife\\experiments\\slm26-020-terminal-ensemble\\metrics.json",
+  "folds": [
+    {
+      "fold": 1,
+      "val_samples": 14000,
+      "terminal_val_samples": 2355,
+      "macro_f1": 0.9545547338708458,
+      "terminal_macro_f1": 0.5812278737121702,
+      "elapsed_sec": 38.98
+    },
+    {
+      "fold": 2,
+      "val_samples": 14000,
+      "terminal_val_samples": 2279,
+      "macro_f1": 0.9550381417682715,
+      "terminal_macro_f1": 0.547925839596949,
+      "elapsed_sec": 38.32
+    },
+    {
+      "fold": 3,
+      "val_samples": 14000,
+      "terminal_val_samples": 2324,
+      "macro_f1": 0.9495199044402698,
+      "terminal_macro_f1": 0.5299416737230632,
+      "elapsed_sec": 38.95
+    },
+    {
+      "fold": 4,
+      "val_samples": 14000,
+      "terminal_val_samples": 2335,
+      "macro_f1": 0.951791954062417,
+      "terminal_macro_f1": 0.538083699459046,
+      "elapsed_sec": 36.89
+    },
+    {
+      "fold": 5,
+      "val_samples": 14000,
+      "terminal_val_samples": 2381,
+      "macro_f1": 0.9518478916101439,
+      "terminal_macro_f1": 0.5354173707830061,
+      "elapsed_sec": 37.63
+    }
+  ],
+  "oof_macro_f1": 0.9525616352371168,
+  "oof_terminal_macro_f1": 0.5476353096613988,
+  "future_rule_coverage": 0.8332285714285714,
+  "per_class_f1": {
+    "apply_patch": 0.9392695937628232,
+    "ask_user": 0.9247837532907108,
+    "edit_file": 0.9749552772808586,
+    "glob_pattern": 0.9475705780679854,
+    "grep_search": 0.9525792038992689,
+    "lint_or_typecheck": 0.9092088197146563,
+    "list_directory": 0.9524465885596141,
+    "plan_task": 0.9411979547114683,
+    "read_file": 0.9504247768577266,
+    "respond_only": 0.999130518790455,
+    "run_bash": 0.9588416145988297,
+    "run_tests": 0.947013382656947,
+    "web_search": 0.9401294498381877,
+    "write_file": 0.9983113812901047
+  },
+  "elapsed_sec": 193.32
+}

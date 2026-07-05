@@ -1,0 +1,23 @@
+{
+  "experiment_id": "slm26-007",
+  "description": "Fast GPU full fine-tuning probe for SmolLM2-135M-Instruct sequence classification.",
+  "model_path": "hf_models/HuggingFaceTB__SmolLM2-135M-Instruct",
+  "text_mode": "instruction_v1",
+  "max_length": 192,
+  "epochs": 2,
+  "batch_size": 48,
+  "grad_accum_steps": 1,
+  "learning_rate": 6e-05,
+  "weight_decay": 0.01,
+  "warmup_ratio": 0.06,
+  "max_train_samples": 12000,
+  "max_val_samples": 4000,
+  "loss": "weighted_ce",
+  "focal_gamma": 1.5,
+  "class_weight_power": 0.65,
+  "seed": 42,
+  "amp_dtype": "fp16",
+  "gradient_checkpointing": false,
+  "use_lora": false,
+  "max_train_seconds": 1740
+}

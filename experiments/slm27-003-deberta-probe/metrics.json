@@ -1,0 +1,89 @@
+{
+  "experiment_id": "slm27-003",
+  "description": "Future-history-free DeBERTa-v3-small probe with rich_v3 history/action-args text and milder weighted CE.",
+  "model_path": "C:\\Users\\mamy0\\Desktop\\ai_happylife\\hf_models\\microsoft__deberta-v3-small",
+  "model_local_size_mb": 275.2,
+  "text_mode": "rich_v3",
+  "train_samples": 28000,
+  "val_samples": 7000,
+  "epochs_configured": 3,
+  "batch_size": 72,
+  "grad_accum_steps": 1,
+  "learning_rate": 2.5e-05,
+  "loss": "weighted_ce",
+  "use_lora": false,
+  "time_limited": false,
+  "best_macro_f1": 0.30226998112108117,
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 2.404651139266693,
+      "macro_f1": 0.11295766419087064,
+      "per_class_f1": {
+        "apply_patch": 0.32996040475142985,
+        "ask_user": 0.0,
+        "edit_file": 0.3084967320261438,
+        "glob_pattern": 0.25896201177100053,
+        "grep_search": 0.01680672268907563,
+        "lint_or_typecheck": 0.0,
+        "list_directory": 0.2874940105414471,
+        "plan_task": 0.0,
+        "read_file": 0.16778025241276912,
+        "respond_only": 0.0,
+        "run_bash": 0.0,
+        "run_tests": 0.2119071644803229,
+        "web_search": 0.0,
+        "write_file": 0.0
+      },
+      "elapsed_sec": 84.88,
+      "global_step": 389
+    },
+    {
+      "epoch": 2,
+      "train_loss": 2.192759590774085,
+      "macro_f1": 0.24526220130366086,
+      "per_class_f1": {
+        "apply_patch": 0.37013574660633486,
+        "ask_user": 0.05245901639344262,
+        "edit_file": 0.34552102376599636,
+        "glob_pattern": 0.28699551569506726,
+        "grep_search": 0.13537117903930132,
+        "lint_or_typecheck": 0.0,
+        "list_directory": 0.3422459893048128,
+        "plan_task": 0.39657631954350925,
+        "read_file": 0.210604929051531,
+        "respond_only": 0.011235955056179775,
+        "run_bash": 0.29965156794425085,
+        "run_tests": 0.27299703264094954,
+        "web_search": 0.0,
+        "write_file": 0.7098765432098766
+      },
+      "elapsed_sec": 159.96,
+      "global_step": 778
+    },
+    {
+      "epoch": 3,
+      "train_loss": 1.9767405940818297,
+      "macro_f1": 0.30226998112108117,
+      "per_class_f1": {
+        "apply_patch": 0.38452520515826494,
+        "ask_user": 0.14210526315789473,
+        "edit_file": 0.43747276688453157,
+        "glob_pattern": 0.29900332225913623,
+        "grep_search": 0.20601407549584133,
+        "lint_or_typecheck": 0.11162790697674418,
+        "list_directory": 0.40414507772020725,
+        "plan_task": 0.46601941747572817,
+        "read_file": 0.28194444444444444,
+        "respond_only": 0.0,
+        "run_bash": 0.4336283185840708,
+        "run_tests": 0.30985915492957744,
+        "web_search": 0.0,
+        "write_file": 0.7554347826086957
+      },
+      "elapsed_sec": 235.13,
+      "global_step": 1167
+    }
+  ],
+  "elapsed_sec": 235.14
+}

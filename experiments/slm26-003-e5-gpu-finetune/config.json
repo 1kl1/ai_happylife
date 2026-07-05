@@ -1,0 +1,23 @@
+{
+  "experiment_id": "slm26-003",
+  "description": "GPU full fine-tuning probe for multilingual-e5-small sequence classification.",
+  "model_path": "hf_models/intfloat__multilingual-e5-small",
+  "text_mode": "rich_v2",
+  "max_length": 256,
+  "epochs": 3,
+  "batch_size": 64,
+  "grad_accum_steps": 1,
+  "learning_rate": 3e-5,
+  "weight_decay": 0.01,
+  "warmup_ratio": 0.06,
+  "max_train_samples": 28000,
+  "max_val_samples": 7000,
+  "loss": "weighted_ce",
+  "focal_gamma": 1.5,
+  "class_weight_power": 0.5,
+  "seed": 42,
+  "amp_dtype": "fp16",
+  "gradient_checkpointing": false,
+  "use_lora": false,
+  "max_train_seconds": 1740
+}

@@ -1,0 +1,610 @@
+{
+  "experiment_id": "slm27-044",
+  "subsets": {
+    "student_only": {
+      "members": [
+        "student_base"
+      ],
+      "raw_macro_f1": 0.7448670723655717,
+      "tuned_macro_f1": 0.754974549189367,
+      "weights": {
+        "student_base": 1.0
+      }
+    },
+    "deploy_6": {
+      "members": [
+        "klue_v4",
+        "klue_v4_12ep",
+        "deberta_v4",
+        "xgb_gpu",
+        "ridge_lean_v2",
+        "linear_svc_full_v2"
+      ],
+      "raw_macro_f1": 0.7492319043358352,
+      "tuned_macro_f1": 0.752262785119137,
+      "weights": {
+        "klue_v4": 0.14310803133633976,
+        "klue_v4_12ep": 0.1772640696487117,
+        "deberta_v4": 0.20248034653642072,
+        "xgb_gpu": 0.24020744279062523,
+        "ridge_lean_v2": 0.18462850384120127,
+        "linear_svc_full_v2": 0.05231160584670135
+      }
+    },
+    "deploy_6_student": {
+      "members": [
+        "klue_v4",
+        "klue_v4_12ep",
+        "deberta_v4",
+        "xgb_gpu",
+        "ridge_lean_v2",
+        "linear_svc_full_v2",
+        "student_base"
+      ],
+      "raw_macro_f1": 0.7518476128113429,
+      "tuned_macro_f1": 0.7536301141162742,
+      "weights": {
+        "klue_v4": 0.07179260256188083,
+        "klue_v4_12ep": 0.14575444100981957,
+        "deberta_v4": 0.15353900222851433,
+        "xgb_gpu": 0.22158975500004427,
+        "ridge_lean_v2": 0.1246425937155331,
+        "linear_svc_full_v2": 0.051355380661370256,
+        "student_base": 0.23132622482283755
+      }
+    },
+    "student_classical": {
+      "members": [
+        "student_base",
+        "xgb_gpu",
+        "ridge_lean_v2",
+        "linear_svc_full_v2"
+      ],
+      "raw_macro_f1": 0.7488622217169364,
+      "tuned_macro_f1": 0.7531961152786446,
+      "weights": {
+        "student_base": 0.5681557722058881,
+        "xgb_gpu": 0.16028011907110934,
+        "ridge_lean_v2": 0.17389482337356396,
+        "linear_svc_full_v2": 0.09766928534943867
+      }
+    },
+    "student_transformers": {
+      "members": [
+        "student_base",
+        "klue_v4",
+        "klue_v4_12ep",
+        "deberta_v4"
+      ],
+      "raw_macro_f1": 0.7473336610797565,
+      "tuned_macro_f1": 0.7543640285522776,
+      "weights": {
+        "student_base": 0.7340871317187558,
+        "klue_v4": 0.12995792373399342,
+        "klue_v4_12ep": 0.12390801347890028,
+        "deberta_v4": 0.012046931068350438
+      }
+    },
+    "deploy_6_both_students": {
+      "members": [
+        "klue_v4",
+        "klue_v4_12ep",
+        "deberta_v4",
+        "xgb_gpu",
+        "ridge_lean_v2",
+        "linear_svc_full_v2",
+        "student_base",
+        "student_large"
+      ],
+      "raw_macro_f1": 0.7566111764313191,
+      "tuned_macro_f1": 0.757743519457364,
+      "weights": {
+        "klue_v4": 0.11096220334339747,
+        "klue_v4_12ep": 0.0,
+        "deberta_v4": 0.11649086020797417,
+        "xgb_gpu": 0.1650402655407196,
+        "ridge_lean_v2": 0.08599049502782939,
+        "linear_svc_full_v2": 0.062041683930652895,
+        "student_base": 0.006035084234137633,
+        "student_large": 0.45343940771528884
+      }
+    },
+    "student_large_only": {
+      "members": [
+        "student_large"
+      ],
+      "raw_macro_f1": 0.7549460451217771,
+      "tuned_macro_f1": 0.7587709755638047,
+      "weights": {
+        "student_large": 1.0
+      }
+    },
+    "both_students": {
+      "members": [
+        "student_base",
+        "student_large"
+      ],
+      "raw_macro_f1": 0.7557613111623256,
+      "tuned_macro_f1": 0.7602810349986262,
+      "weights": {
+        "student_base": 0.1565403239532689,
+        "student_large": 0.843459676046731
+      }
+    },
+    "large_student_classical": {
+      "members": [
+        "student_large",
+        "xgb_gpu",
+        "ridge_lean_v2",
+        "linear_svc_full_v2"
+      ],
+      "raw_macro_f1": 0.7554803691769559,
+      "tuned_macro_f1": 0.7600725245322436,
+      "weights": {
+        "student_large": 0.86903656898452,
+        "xgb_gpu": 0.06259502695245273,
+        "ridge_lean_v2": 0.06836840406302741,
+        "linear_svc_full_v2": 0.0
+      }
+    },
+    "large_student_klue": {
+      "members": [
+        "student_large",
+        "klue_v4",
+        "klue_v4_12ep",
+        "deberta_v4"
+      ],
+      "raw_macro_f1": 0.7563595319599716,
+      "tuned_macro_f1": 0.7595544615676333,
+      "weights": {
+        "student_large": 0.8998196500907666,
+        "klue_v4": 0.0,
+        "klue_v4_12ep": 0.0,
+        "deberta_v4": 0.10018034990923337
+      }
+    },
+    "both_students_xgb": {
+      "members": [
+        "student_base",
+        "student_large",
+        "xgb_gpu"
+      ],
+      "raw_macro_f1": 0.7556902291797061,
+      "tuned_macro_f1": 0.7600865723319631,
+      "weights": {
+        "student_base": 0.22250411155174565,
+        "student_large": 0.6485823694865126,
+        "xgb_gpu": 0.12891351896174189
+      }
+    },
+    "s12_only": {
+      "members": [
+        "student_12ep"
+      ],
+      "raw_macro_f1": 0.7522318024595316,
+      "tuned_macro_f1": 0.7578646724105621,
+      "weights": {
+        "student_12ep": 1.0
+      }
+    },
+    "s12_large": {
+      "members": [
+        "student_12ep",
+        "student_large"
+      ],
+      "raw_macro_f1": 0.7572671715080233,
+      "tuned_macro_f1": 0.7603633756894107,
+      "weights": {
+        "student_12ep": 0.15663991182393502,
+        "student_large": 0.843360088176065
+      }
+    },
+    "s12_base_large": {
+      "members": [
+        "student_12ep",
+        "student_base",
+        "student_large"
+      ],
+      "raw_macro_f1": 0.7570720127734495,
+      "tuned_macro_f1": 0.7604431011044924,
+      "weights": {
+        "student_12ep": 0.30079244073185973,
+        "student_base": 0.0,
+        "student_large": 0.6992075592681403
+      }
+    },
+    "s12_large_xgb": {
+      "members": [
+        "student_12ep",
+        "student_large",
+        "xgb_gpu"
+      ],
+      "raw_macro_f1": 0.7575127850157471,
+      "tuned_macro_f1": 0.7610256350003255,
+      "weights": {
+        "student_12ep": 0.3407022157933295,
+        "student_large": 0.6275443601661118,
+        "xgb_gpu": 0.03175342404055859
+      }
+    },
+    "baked_only": {
+      "members": [
+        "student_baked"
+      ],
+      "raw_macro_f1": 0.746468142299066,
+      "tuned_macro_f1": 0.753495861321585,
+      "weights": {
+        "student_baked": 1.0
+      }
+    },
+    "baked_large": {
+      "members": [
+        "student_baked",
+        "student_large"
+      ],
+      "raw_macro_f1": 0.7561288952248891,
+      "tuned_macro_f1": 0.759079735213153,
+      "weights": {
+        "student_baked": 0.16991580132705372,
+        "student_large": 0.8300841986729464
+      }
+    },
+    "s12_baked_large": {
+      "members": [
+        "student_12ep",
+        "student_baked",
+        "student_large"
+      ],
+      "raw_macro_f1": 0.7576789369026569,
+      "tuned_macro_f1": 0.7604636123701133,
+      "weights": {
+        "student_12ep": 0.16217154063053854,
+        "student_baked": 0.07572204257556528,
+        "student_large": 0.7621064167938961
+      }
+    },
+    "twin_larges": {
+      "members": [
+        "student_large",
+        "student_large_s7"
+      ],
+      "raw_macro_f1": 0.7576486155976022,
+      "tuned_macro_f1": 0.7605559990678623,
+      "weights": {
+        "student_large": 0.059334274452500654,
+        "student_large_s7": 0.9406657255474995
+      }
+    },
+    "twin_larges_s12": {
+      "members": [
+        "student_large",
+        "student_large_s7",
+        "student_12ep"
+      ],
+      "raw_macro_f1": 0.7592452198463161,
+      "tuned_macro_f1": 0.7636394445244437,
+      "weights": {
+        "student_large": 0.10702252238324225,
+        "student_large_s7": 0.47007908150933303,
+        "student_12ep": 0.42289839610742463
+      }
+    },
+    "twin_larges_s12_xgb": {
+      "members": [
+        "student_large",
+        "student_large_s7",
+        "student_12ep",
+        "xgb_gpu"
+      ],
+      "raw_macro_f1": 0.7593565796203812,
+      "tuned_macro_f1": 0.7637426241582753,
+      "weights": {
+        "student_large": 0.25826780174223557,
+        "student_large_s7": 0.3992111288316854,
+        "student_12ep": 0.20143289161633168,
+        "xgb_gpu": 0.14108817780974728
+      }
+    },
+    "large_s7_only": {
+      "members": [
+        "student_large_s7"
+      ],
+      "raw_macro_f1": 0.7562379323075501,
+      "tuned_macro_f1": 0.7608355576991112,
+      "weights": {
+        "student_large_s7": 1.0
+      }
+    },
+    "l448_only": {
+      "members": [
+        "student_l448"
+      ],
+      "raw_macro_f1": 0.7585195163368619,
+      "tuned_macro_f1": 0.7622168379944432,
+      "weights": {
+        "student_l448": 1.0
+      }
+    },
+    "l448_twins288": {
+      "members": [
+        "student_l448",
+        "student_large",
+        "student_large_s7"
+      ],
+      "raw_macro_f1": 0.7606940789640689,
+      "tuned_macro_f1": 0.763535835502999,
+      "weights": {
+        "student_l448": 0.3976423691202082,
+        "student_large": 0.0483077397070402,
+        "student_large_s7": 0.5540498911727516
+      }
+    },
+    "l448_twins288_s12": {
+      "members": [
+        "student_l448",
+        "student_large",
+        "student_large_s7",
+        "student_12ep"
+      ],
+      "raw_macro_f1": 0.7614330466039819,
+      "tuned_macro_f1": 0.7643682412689526,
+      "weights": {
+        "student_l448": 0.3078125315663288,
+        "student_large": 0.0,
+        "student_large_s7": 0.5237360128912434,
+        "student_12ep": 0.1684514555424277
+      }
+    },
+    "l448_twins288_s12_xgb": {
+      "members": [
+        "student_l448",
+        "student_large",
+        "student_large_s7",
+        "student_12ep",
+        "xgb_gpu"
+      ],
+      "raw_macro_f1": 0.762265953600962,
+      "tuned_macro_f1": 0.7645728607450585,
+      "weights": {
+        "student_l448": 0.33772830196926656,
+        "student_large": 0.12980913436229463,
+        "student_large_s7": 0.1820467699670513,
+        "student_12ep": 0.16581794150284773,
+        "xgb_gpu": 0.18459785219853975
+      }
+    },
+    "budget_l448_s12_xgb": {
+      "members": [
+        "student_l448",
+        "student_12ep",
+        "xgb_gpu"
+      ],
+      "raw_macro_f1": 0.761400830793822,
+      "tuned_macro_f1": 0.764820783079542,
+      "weights": {
+        "student_l448": 0.6225515894137312,
+        "student_12ep": 0.2566257778489577,
+        "xgb_gpu": 0.12082263273731114
+      }
+    },
+    "budget_l448_s12": {
+      "members": [
+        "student_l448",
+        "student_12ep"
+      ],
+      "raw_macro_f1": 0.7594977452089096,
+      "tuned_macro_f1": 0.7641751714667775,
+      "weights": {
+        "student_l448": 0.5836211545223735,
+        "student_12ep": 0.4163788454776265
+      }
+    },
+    "l448_pair": {
+      "members": [
+        "student_l448",
+        "student_l448_s7"
+      ],
+      "raw_macro_f1": 0.7631115538621404,
+      "tuned_macro_f1": 0.7674447737482382,
+      "weights": {
+        "student_l448": 0.2806384535555009,
+        "student_l448_s7": 0.719361546444499
+      }
+    },
+    "l448_pair_288pair": {
+      "members": [
+        "student_l448",
+        "student_l448_s7",
+        "student_large",
+        "student_large_s7"
+      ],
+      "raw_macro_f1": 0.762434991862288,
+      "tuned_macro_f1": 0.7672107861410514,
+      "weights": {
+        "student_l448": 0.08593962891494222,
+        "student_l448_s7": 0.6143434271330067,
+        "student_large": 0.06911445319660628,
+        "student_large_s7": 0.2306024907554448
+      }
+    },
+    "all_students_xgb": {
+      "members": [
+        "student_l448",
+        "student_l448_s7",
+        "student_large",
+        "student_large_s7",
+        "student_12ep",
+        "xgb_gpu"
+      ],
+      "raw_macro_f1": 0.7640533177209622,
+      "tuned_macro_f1": 0.7669517813119395,
+      "weights": {
+        "student_l448": 0.32010739432385016,
+        "student_l448_s7": 0.2525539771026567,
+        "student_large": 0.0,
+        "student_large_s7": 0.08887441004955597,
+        "student_12ep": 0.19412453406303645,
+        "xgb_gpu": 0.14433968446090065
+      }
+    },
+    "gen2_only": {
+      "members": [
+        "gen2"
+      ],
+      "raw_macro_f1": 0.7642536444559204,
+      "tuned_macro_f1": 0.7677592012581644,
+      "weights": {
+        "gen2": 1.0
+      }
+    },
+    "gen2_gen1pair": {
+      "members": [
+        "gen2",
+        "student_l448",
+        "student_l448_s7"
+      ],
+      "raw_macro_f1": 0.7657506898158342,
+      "tuned_macro_f1": 0.7719208412694785,
+      "weights": {
+        "gen2": 0.5538477488197101,
+        "student_l448": 0.1537795122667748,
+        "student_l448_s7": 0.2923727389135152
+      }
+    },
+    "budget_gen2_s12_xgb": {
+      "members": [
+        "gen2",
+        "student_12ep",
+        "xgb_gpu"
+      ],
+      "raw_macro_f1": 0.7643972443260266,
+      "tuned_macro_f1": 0.7684789647479905,
+      "weights": {
+        "gen2": 0.6455898408310294,
+        "student_12ep": 0.21550854338408862,
+        "xgb_gpu": 0.13890161578488194
+      }
+    },
+    "budget_gen2_s12": {
+      "members": [
+        "gen2",
+        "student_12ep"
+      ],
+      "raw_macro_f1": 0.7642661057867615,
+      "tuned_macro_f1": 0.7682697645082927,
+      "weights": {
+        "gen2": 0.9973959970089337,
+        "student_12ep": 0.0026040029910662094
+      }
+    },
+    "gen2_pair": {
+      "members": [
+        "gen2",
+        "gen2_s7"
+      ],
+      "raw_macro_f1": 0.7673454373701911,
+      "tuned_macro_f1": 0.771430363029611,
+      "weights": {
+        "gen2": 0.2192731595975463,
+        "gen2_s7": 0.7807268404024538
+      }
+    },
+    "gen2_pair_gen1pair": {
+      "members": [
+        "gen2",
+        "gen2_s7",
+        "student_l448",
+        "student_l448_s7"
+      ],
+      "raw_macro_f1": 0.7679826454413811,
+      "tuned_macro_f1": 0.7726551707625191,
+      "weights": {
+        "gen2": 0.19964906154521958,
+        "gen2_s7": 0.6548216231802694,
+        "student_l448": 0.025647226140360482,
+        "student_l448_s7": 0.11988208913415066
+      }
+    },
+    "gen2_pair_s12_xgb": {
+      "members": [
+        "gen2",
+        "gen2_s7",
+        "student_12ep",
+        "xgb_gpu"
+      ],
+      "raw_macro_f1": 0.7675629210031462,
+      "tuned_macro_f1": 0.77206550847485,
+      "weights": {
+        "gen2": 0.3823122239430395,
+        "gen2_s7": 0.4682272619725532,
+        "student_12ep": 0.00619230326174972,
+        "xgb_gpu": 0.14326821082265764
+      }
+    },
+    "budget_plus_koelectra": {
+      "members": [
+        "gen2",
+        "student_12ep",
+        "xgb_gpu",
+        "koelectra"
+      ],
+      "raw_macro_f1": 0.7651854114576775,
+      "tuned_macro_f1": 0.7686237358873511,
+      "weights": {
+        "gen2": 0.523254731193495,
+        "student_12ep": 0.07269437447264303,
+        "xgb_gpu": 0.18143715816740497,
+        "koelectra": 0.2226137361664571
+      }
+    },
+    "budget_koelectra_swap": {
+      "members": [
+        "gen2",
+        "koelectra",
+        "xgb_gpu"
+      ],
+      "raw_macro_f1": 0.76586390645343,
+      "tuned_macro_f1": 0.769475274300843,
+      "weights": {
+        "gen2": 0.6115905976004293,
+        "koelectra": 0.26007359777235933,
+        "xgb_gpu": 0.12833580462721128
+      }
+    },
+    "budget_plus_krelectra": {
+      "members": [
+        "gen2",
+        "student_12ep",
+        "xgb_gpu",
+        "krelectra"
+      ],
+      "raw_macro_f1": 0.7656164385114782,
+      "tuned_macro_f1": 0.7694374199650592,
+      "weights": {
+        "gen2": 0.5906699347025265,
+        "student_12ep": 0.17272357302520872,
+        "xgb_gpu": 0.051295416323686435,
+        "krelectra": 0.1853110759485784
+      }
+    },
+    "budget_plus_both_electra": {
+      "members": [
+        "gen2",
+        "student_12ep",
+        "xgb_gpu",
+        "koelectra",
+        "krelectra"
+      ],
+      "raw_macro_f1": 0.7664176793456843,
+      "tuned_macro_f1": 0.7699360834851232,
+      "weights": {
+        "gen2": 0.585212639834652,
+        "student_12ep": 0.028941255875603176,
+        "xgb_gpu": 0.09594155761888515,
+        "koelectra": 0.09237915925476735,
+        "krelectra": 0.19752538741609235
+      }
+    }
+  },
+  "elapsed_sec": 171.45
+}

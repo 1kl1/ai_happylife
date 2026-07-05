@@ -1,0 +1,68 @@
+{
+  "experiment_id": "slm27-033",
+  "description": "Final recipe tuned on 5-fold OOF; honest fold-1 check with fold-2345 tuning.",
+  "members": [
+    "klue_v4",
+    "deberta_v4",
+    "xgb_gpu",
+    "ridge_lean",
+    "ridge_lean_v2",
+    "linear_svc_full_v2"
+  ],
+  "honest": {
+    "tuned_on_folds2345": 0.7508148768700826,
+    "fold1_raw": 0.7456749632919448,
+    "fold1_final": 0.7439267536877038
+  },
+  "full_oof": {
+    "macro_f1": 0.7498407484182101,
+    "per_fold": {
+      "fold1": 0.7467205908320276,
+      "fold2": 0.7526546301203154,
+      "fold3": 0.7496889428381932,
+      "fold4": 0.7524251382830025,
+      "fold5": 0.7475121738902109
+    },
+    "weights": {
+      "klue_v4": 0.23196595269215423,
+      "deberta_v4": 0.1740621327680739,
+      "xgb_gpu": 0.18126114592105655,
+      "ridge_lean": 0.29881781753150355,
+      "ridge_lean_v2": 0.09483224469659528,
+      "linear_svc_full_v2": 0.019060706390616532
+    },
+    "multipliers": {
+      "apply_patch": 0.8057661004668331,
+      "ask_user": 0.9575088904320015,
+      "edit_file": 0.999773016658754,
+      "glob_pattern": 0.7864786103876019,
+      "grep_search": 0.9998164833339923,
+      "lint_or_typecheck": 0.9974822476070655,
+      "list_directory": 1.003543209625705,
+      "plan_task": 1.102786105562916,
+      "read_file": 1.0025818804368642,
+      "respond_only": 0.8037046723760269,
+      "run_bash": 0.9165394066151176,
+      "run_tests": 0.9235959897685602,
+      "web_search": 1.0114360350159828,
+      "write_file": 0.6942852312440997
+    }
+  },
+  "per_class_f1_oof": {
+    "apply_patch": 0.9477911646586346,
+    "ask_user": 0.6373046478587375,
+    "edit_file": 0.9743635711724632,
+    "glob_pattern": 0.6487059821807383,
+    "grep_search": 0.6136413161908912,
+    "lint_or_typecheck": 0.6618892508143323,
+    "list_directory": 0.4880669308674593,
+    "plan_task": 0.6876770538243626,
+    "read_file": 0.5522461203375987,
+    "respond_only": 0.9997103408322874,
+    "run_bash": 0.8162851934373101,
+    "run_tests": 0.8011085056491153,
+    "web_search": 0.6750369276218612,
+    "write_file": 0.993943472409152
+  },
+  "elapsed_sec": 18.39
+}

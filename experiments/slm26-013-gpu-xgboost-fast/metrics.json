@@ -1,0 +1,88 @@
+{
+  "experiment_id": "slm26-011",
+  "description": "XGBoost CUDA over TF-IDF word/char n-grams plus metadata, with macro-F1 multiplier tuning.",
+  "train_samples": 56000,
+  "val_samples": 14000,
+  "feature_shape": [
+    70000,
+    22048
+  ],
+  "nnz": 42161849,
+  "n_estimators": 220,
+  "max_leaves": 64,
+  "learning_rate": 0.08,
+  "subsample": 0.9,
+  "colsample_bytree": 0.8,
+  "argmax": {
+    "macro_f1": 0.556017431463309,
+    "weights": [
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "per_class_f1": {
+      "apply_patch": 0.6344086021505376,
+      "ask_user": 0.4345991561181435,
+      "edit_file": 0.7449933244325768,
+      "glob_pattern": 0.47459252157238735,
+      "grep_search": 0.4058459808881394,
+      "lint_or_typecheck": 0.4074505238649593,
+      "list_directory": 0.4296094459582198,
+      "plan_task": 0.5070422535211268,
+      "read_file": 0.3915501338887236,
+      "respond_only": 0.9956374212312167,
+      "run_bash": 0.6132930513595166,
+      "run_tests": 0.541497975708502,
+      "web_search": 0.25870646766169153,
+      "write_file": 0.9450171821305842
+    }
+  },
+  "tuned": {
+    "macro_f1": 0.5665556297857435,
+    "weights": [
+      0.4739,
+      0.9399,
+      0.9314,
+      0.8761,
+      0.8826,
+      0.872,
+      0.9168,
+      0.8873,
+      1.042,
+      2.4754,
+      0.6868,
+      0.6787,
+      1.6042,
+      0.7329
+    ],
+    "per_class_f1": {
+      "apply_patch": 0.6347554630593132,
+      "ask_user": 0.4312896405919662,
+      "edit_file": 0.7456235141560407,
+      "glob_pattern": 0.4786821705426357,
+      "grep_search": 0.4207557811618725,
+      "lint_or_typecheck": 0.43882709807886755,
+      "list_directory": 0.4326047358834244,
+      "plan_task": 0.5023877745940784,
+      "read_file": 0.419012214551248,
+      "respond_only": 0.9966167230546158,
+      "run_bash": 0.6182999458581484,
+      "run_tests": 0.5437936593229447,
+      "web_search": 0.3210332103321033,
+      "write_file": 0.9480968858131488
+    }
+  },
+  "elapsed_sec": 242.51,
+  "xgboost_version": "3.3.0"
+}

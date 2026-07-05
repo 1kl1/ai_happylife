@@ -1,0 +1,37 @@
+# Local model caches and deployment artifacts
+hf_models/
+model/
+submission/model/
+output/
+
+# Submission bundles
+*.zip
+
+# Model/checkpoint/vectorizer artifacts
+*.safetensors
+*.bin
+*.gguf
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.joblib
+*.pkl
+*.ubj
+
+# Generated experiment arrays/caches
+*.npy
+*.npz
+
+# Runtime outputs
+*.log
+pid.txt
+err.log
+script_dryrun.log
+__pycache__/
+*.pyc
+
+# Saved fine-tuned models/adapters inside experiment folders
+experiments/**/student/
+experiments/**/lora_adapter/
+experiments/**/prob_cache/
