@@ -20,6 +20,7 @@
 | **exp-10** | Trial 1 챔피언 5-Fold 앙상블 + 패키징 | 전체 70,000건 대상 5-Fold LightGBM + 확률 임계값 최적화 | **0.6201** | +0.1996 | 🏆 Champion | Trial 1(Iter 1~10) 최종 우승 파이프라인. 5개 폴드 모델 평균 예측 + 사후 가중치 보정으로 최고 성능 달성 및 `submit.zip` 패키징 완료. |
 | **exp-11** | 소수 클래스 텍스트 증강 빠른 검증 | 훈련 fold에만 action cue 기반 synthetic text 추가 + SGD 빠른 검증 | **0.4649** *(20K quick)* | +0.0021 vs quick baseline | 🔍 Needs Full Validation | broad 증강은 빠른 subset에서 소폭 플러스였으나 conservative 증강은 -0.0043. LightGBM 전체 검증 전에는 제출 파이프라인 반영 보류. |
 | **exp-12** | 빠른 확률 multiplier 재탐색 | SGD validation 확률에 Powell class multiplier 최적화 | **0.5515** *(full Fold 0)* | +0.0121 vs argmax | ✅ Strong Signal | 단순 증강보다 훨씬 큰 개선. 전체 70K Fold 0에서도 `list_directory`, `read_file` 승수를 높이고 `glob_pattern`을 낮추는 보정이 Macro-F1을 개선. |
+| **exp-13** | LightGBM Fold-0 multiplier 검증 | LightGBM validation 확률에 기존/신규 multiplier 비교 | **0.5235** *(20K quick)* | +0.0181 vs argmax | ✅ Strong Signal | SGD뿐 아니라 LightGBM에서도 multiplier 재탐색이 유효. 기존 exp-10 weights는 약식 모델/부분 데이터와 스케일이 맞지 않아 하락. |
 
 ---
 
@@ -202,3 +203,20 @@
 - **결론 및 다음 액션**:
   - 현재 데이터 증강보다 후처리 확률 보정이 더 강한 개선 신호를 보임.
   - 다음 제출 지향 실험은 LightGBM OOF 확률을 저장한 뒤 Fold별/전체 OOF multiplier를 재탐색하고, 기존 exp-10 `post_weights.json`과 비교하는 방향이 유망함.
+
+### [exp-13] LightGBM Fold-0 Multiplier 검증 (Iter 13)
+- **실험 경로**: `experiments/exp-13/`
+- **시도 가설**: exp-12의 multiplier 개선이 선형 SGD 모델에만 특화된 현상인지 확인하기 위해, exp-10과 같은 LightGBM 계열 validation 확률에서도 동일한 후처리 보정이 유효한지 검증한다.
+- **검증 방식**:
+  - exp-11/12와 같은 피처 추출 구조를 사용하되, 로컬 속도를 위해 부분 데이터 및 축소 피처로 검증.
+  - raw argmax, 기존 `submission/model/post_weights.json`, validation에서 새로 탐색한 Powell multiplier를 같은 validation fold에서 비교.
+- **빠른 검증 결과**:
+  - 12K subset, 50 trees: raw **0.4636** -> tuned **0.4897** (**+0.0261**)
+  - 20K subset, 80 trees: raw **0.5055** -> tuned **0.5235** (**+0.0181**)
+  - 기존 exp-10 `post_weights.json`은 약식 모델/부분 데이터에서는 각각 **-0.0427**, **-0.0366** 하락.
+- **클래스별 관찰**:
+  - 20K 기준 새 multiplier는 `write_file` x1.742, `list_directory` x1.390, `lint_or_typecheck` x1.172, `grep_search` x1.163을 상향.
+  - `list_directory` F1은 20K quick에서 0.38까지 개선되며, 후처리 보정의 주요 이득원으로 보임.
+- **결론 및 다음 액션**:
+  - LightGBM에서도 multiplier 재탐색이 안정적으로 플러스라서, 다음 단계는 exp-10 챔피언 5-Fold OOF 확률을 파일로 저장하고 전체 OOF 기준 `post_weights.json`을 재탐색하는 것.
+  - 단, 부분 데이터/축소 모델에서 튜닝한 weight를 제출물에 직접 반영하지는 않는다.
