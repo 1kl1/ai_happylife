@@ -21,6 +21,7 @@
 | **exp-11** | 소수 클래스 텍스트 증강 빠른 검증 | 훈련 fold에만 action cue 기반 synthetic text 추가 + SGD 빠른 검증 | **0.4649** *(20K quick)* | +0.0021 vs quick baseline | 🔍 Needs Full Validation | broad 증강은 빠른 subset에서 소폭 플러스였으나 conservative 증강은 -0.0043. LightGBM 전체 검증 전에는 제출 파이프라인 반영 보류. |
 | **exp-12** | 빠른 확률 multiplier 재탐색 | SGD validation 확률에 Powell class multiplier 최적화 | **0.5515** *(full Fold 0)* | +0.0121 vs argmax | ✅ Strong Signal | 단순 증강보다 훨씬 큰 개선. 전체 70K Fold 0에서도 `list_directory`, `read_file` 승수를 높이고 `glob_pattern`을 낮추는 보정이 Macro-F1을 개선. |
 | **exp-13** | LightGBM Fold-0 multiplier 검증 | LightGBM validation 확률에 기존/신규 multiplier 비교 | **0.5235** *(20K quick)* | +0.0181 vs argmax | ✅ Strong Signal | SGD뿐 아니라 LightGBM에서도 multiplier 재탐색이 유효. 기존 exp-10 weights는 약식 모델/부분 데이터와 스케일이 맞지 않아 하락. |
+| **exp-14** | OOF 확률 캐시 기반 multiplier 튜닝 | Fold별 validation probability 저장 후 combined OOF에서 Powell 재탐색 | **0.5247** *(20K 2-Fold OOF)* | +0.0277 vs argmax | ✅ Strong Signal | fold 0/1 캐시를 합친 OOF에서도 개선 유지. 다음은 전체 70K 5-Fold OOF 캐시 생성 후 제출용 `post_weights.json` 후보 산출. |
 
 ---
 
@@ -220,3 +221,22 @@
 - **결론 및 다음 액션**:
   - LightGBM에서도 multiplier 재탐색이 안정적으로 플러스라서, 다음 단계는 exp-10 챔피언 5-Fold OOF 확률을 파일로 저장하고 전체 OOF 기준 `post_weights.json`을 재탐색하는 것.
   - 단, 부분 데이터/축소 모델에서 튜닝한 weight를 제출물에 직접 반영하지는 않는다.
+
+### [exp-14] OOF 확률 캐시 기반 Multiplier 튜닝 파이프라인 (Iter 14)
+- **실험 경로**: `experiments/exp-14/`
+- **시도 가설**: fold별 validation 확률을 캐시해두고 combined OOF 확률에서 multiplier를 튜닝하면, exp-13의 단일 fold 과적합 위험을 줄이면서 제출용 후처리 재탐색 파이프라인에 가까워질 수 있다.
+- **구현 내용**:
+  - `artifacts/fold_{k}_probs.npz`에 fold별 `y_val`, `probs`, `classes`, raw score 저장.
+  - `--skip-existing`, `--tune-only`, `--folds 0,1` 옵션으로 긴 학습을 끊어가며 이어갈 수 있게 구성.
+  - 산출물은 `experiments/exp-14/.gitignore`로 Git 추적에서 제외.
+- **빠른 검증 결과**:
+  - 20K subset Fold 0: raw **0.5000** -> tuned **0.5204** (**+0.0203**)
+  - 20K subset Fold 1: raw **0.4938** -> tuned **0.5277** (**+0.0339**)
+  - 20K subset Fold 0+1 combined OOF: raw **0.4970** -> tuned **0.5247** (**+0.0277**)
+- **주요 multiplier 관찰**:
+  - 2-Fold OOF 기준 `web_search` x4.426, `respond_only` x2.633이 크게 상향됨.
+  - `list_directory`, `lint_or_typecheck`, `ask_user` 등 소수 클래스의 F1도 안정적으로 방어됨.
+- **결론 및 다음 액션**:
+  - 후처리 multiplier 재탐색은 fold를 합쳐도 개선이 유지되어 현재 가장 유망한 개선축.
+  - 다음 단계는 같은 exp-14 스크립트로 전체 70K 데이터의 5-Fold OOF probability cache를 생성하고, combined OOF 기준 최종 `post_weights.json` 후보를 산출하는 것.
+  - 단, 20K subset weight는 제출물에 직접 반영하지 않는다.
