@@ -18,6 +18,7 @@
 | **exp-08** | 이종 선형 모델 (SGDClassifier Log Loss) | 18,046 피처 상에서 L2 정규화 선형 분류기 학습 | **0.5368** | Standalone | 🔍 Complementary | 단독 정확도는 낮으나 트리 모델 대비 `lint_or_typecheck`(Recall 0.54 vs 0.36), `web_search`(Recall 0.29 vs 0.15) 등 소수 클래스 탐지 재현율이 높아 앙상블 다양성 확보. |
 | **exp-09** | 소수 클래스 확률 임계값 최적화 (Post-processing) | SciPy Powell로 14개 클래스 가중치 승수 탐색 | **0.6188** | +0.0163 | ✅ Adopt | 극소수 불균형 클래스 가중 승수(web_search x6.3) 적용으로 Macro-F1 +0.0163 폭등 🚀 (`web_search` 0.23->0.36 등 대폭 향상). |
 | **exp-10** | Trial 1 챔피언 5-Fold 앙상블 + 패키징 | 전체 70,000건 대상 5-Fold LightGBM + 확률 임계값 최적화 | **0.6201** | +0.1996 | 🏆 Champion | Trial 1(Iter 1~10) 최종 우승 파이프라인. 5개 폴드 모델 평균 예측 + 사후 가중치 보정으로 최고 성능 달성 및 `submit.zip` 패키징 완료. |
+| **exp-11** | 소수 클래스 텍스트 증강 빠른 검증 | 훈련 fold에만 action cue 기반 synthetic text 추가 + SGD 빠른 검증 | **0.4649** *(20K quick)* | +0.0021 vs quick baseline | 🔍 Needs Full Validation | broad 증강은 빠른 subset에서 소폭 플러스였으나 conservative 증강은 -0.0043. LightGBM 전체 검증 전에는 제출 파이프라인 반영 보류. |
 
 ---
 
@@ -160,3 +161,22 @@
   - `submission/script.py` 가 실행 환경(경로)에 무관하게 동작하도록 robust 경로 탐색 구현.
   - 5개 폴드 모델 및 벡터라이저, 사후 가중치 JSON 파일 일체를 포함한 최종 제출 패키지(`submit.zip`, 140.5MB) 생성 완료.
   - Trial 1(전통 기계학습 & 피처 엔지니어링 집중)에서 설정한 목표를 완벽히 달성하였으며, 향후 데스크탑 5090 환경에서 Deep Learning / sLLM 파인튜닝을 진행할 Trial 2를 위한 완벽한 베이스 및 비교 기준점이 됨!
+
+### [exp-11] 소수 클래스 텍스트 증강 빠른 검증 (Iter 11)
+- **실험 경로**: `experiments/exp-11/`
+- **시도 가설**: Macro-F1에서 손해가 큰 소수 클래스(`web_search`, `write_file`, `lint_or_typecheck`, `plan_task`, `ask_user`, `list_directory`)의 훈련 샘플에만 action-specific cue 텍스트를 추가하면 소수 클래스 recall이 개선될 것이다.
+- **검증 방식**:
+  - 전체 70,000건 중 stratified 20,000건 subset 사용.
+  - 같은 Fold 0 validation을 고정하고, 훈련 fold에만 synthetic text를 추가.
+  - 빠른 방향성 확인을 위해 `SGDClassifier(log_loss, class_weight='balanced')` 사용.
+  - 메타 피처는 선형 모델 안정화를 위해 `StandardScaler` 적용.
+- **빠른 검증 결과**:
+  - baseline quick Macro-F1: **0.4628**
+  - broad augmentation Macro-F1: **0.4649** (**+0.0021**)
+  - conservative augmentation(`write_file`, `plan_task` only) Macro-F1: **0.4585** (**-0.0043**)
+- **클래스별 관찰**:
+  - broad 증강은 `write_file`, `plan_task`, `apply_patch`, `read_file` 쪽에는 일부 긍정 신호가 있었음.
+  - `ask_user`, `list_directory`, `web_search`는 cue 주입이 오히려 precision/recall 균형을 흔들 수 있음.
+- **결론 및 다음 액션**:
+  - 단순 cue 기반 증강은 효과가 매우 작고 불안정하므로 바로 챔피언 제출 파이프라인에 반영하지 않음.
+  - 다음 시도는 class별 무차별 증강보다 `web_search`/`lint_or_typecheck` 전용 threshold tuning, 또는 오분류 샘플 기반 hard-example 증강으로 좁히는 것이 타당함.
