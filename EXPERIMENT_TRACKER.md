@@ -19,7 +19,7 @@
 | **exp-09** | 소수 클래스 확률 임계값 최적화 (Post-processing) | SciPy Powell로 14개 클래스 가중치 승수 탐색 | **0.6188** | +0.0163 | ✅ Adopt | 극소수 불균형 클래스 가중 승수(web_search x6.3) 적용으로 Macro-F1 +0.0163 폭등 🚀 (`web_search` 0.23->0.36 등 대폭 향상). |
 | **exp-10** | Trial 1 챔피언 5-Fold 앙상블 + 패키징 | 전체 70,000건 대상 5-Fold LightGBM + 확률 임계값 최적화 | **0.6201** | +0.1996 | 🏆 Champion | Trial 1(Iter 1~10) 최종 우승 파이프라인. 5개 폴드 모델 평균 예측 + 사후 가중치 보정으로 최고 성능 달성 및 `submit.zip` 패키징 완료. |
 | **exp-11** | 소수 클래스 텍스트 증강 빠른 검증 | 훈련 fold에만 action cue 기반 synthetic text 추가 + SGD 빠른 검증 | **0.4649** *(20K quick)* | +0.0021 vs quick baseline | 🔍 Needs Full Validation | broad 증강은 빠른 subset에서 소폭 플러스였으나 conservative 증강은 -0.0043. LightGBM 전체 검증 전에는 제출 파이프라인 반영 보류. |
-| **exp-12** | 빠른 확률 multiplier 재탐색 | SGD quick validation 확률에 Powell class multiplier 최적화 | **0.4773** *(20K quick)* | +0.0145 vs quick baseline | ✅ Strong Signal | 단순 증강보다 훨씬 큰 개선. `list_directory`, `ask_user`, `apply_patch` 승수를 높이고 `glob_pattern`을 낮추는 보정이 subset Macro-F1을 개선. |
+| **exp-12** | 빠른 확률 multiplier 재탐색 | SGD validation 확률에 Powell class multiplier 최적화 | **0.5515** *(full Fold 0)* | +0.0121 vs argmax | ✅ Strong Signal | 단순 증강보다 훨씬 큰 개선. 전체 70K Fold 0에서도 `list_directory`, `read_file` 승수를 높이고 `glob_pattern`을 낮추는 보정이 Macro-F1을 개선. |
 
 ---
 
@@ -192,9 +192,13 @@
 - **빠른 검증 결과**:
   - baseline argmax Macro-F1: **0.4628**
   - tuned multiplier Macro-F1: **0.4773** (**+0.0145**)
+- **전체 70,000건 Fold 0 검증 결과**:
+  - baseline argmax Macro-F1: **0.5394**
+  - tuned multiplier Macro-F1: **0.5515** (**+0.0121**)
 - **주요 multiplier 관찰**:
-  - 상향: `apply_patch` x1.579, `list_directory` x1.571, `ask_user` x1.552, `grep_search` x1.188, `plan_task` x1.161
-  - 하향: `glob_pattern` x0.485, `run_tests` x0.720, `lint_or_typecheck` x0.747, `web_search` x0.757
+  - 20K 상향: `apply_patch` x1.579, `list_directory` x1.571, `ask_user` x1.552, `grep_search` x1.188, `plan_task` x1.161
+  - 70K 상향: `list_directory` x1.897, `read_file` x1.374, `respond_only` x1.128, `grep_search` x1.102
+  - 공통 하향 경향: `glob_pattern`, `lint_or_typecheck`, `run_tests`
 - **결론 및 다음 액션**:
   - 현재 데이터 증강보다 후처리 확률 보정이 더 강한 개선 신호를 보임.
   - 다음 제출 지향 실험은 LightGBM OOF 확률을 저장한 뒤 Fold별/전체 OOF multiplier를 재탐색하고, 기존 exp-10 `post_weights.json`과 비교하는 방향이 유망함.
